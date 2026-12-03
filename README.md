@@ -1,2 +1,138 @@
-# plcloudsim
-Software PLC simulator for PLCloud
+<div align="center">
+
+# 🧪 PLCloudSim
+
+### Software PLC simulator for PLCloud — run and test your PLC programs without real hardware.
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/status-early%20development-orange.svg)](#-roadmap)
+[![Rust](https://img.shields.io/badge/built%20with-Rust-dea584.svg?logo=rust)](https://www.rust-lang.org/)
+[![WebAssembly](https://img.shields.io/badge/target-WebAssembly-654ff0.svg?logo=webassembly)](https://webassembly.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-contributing)
+[![Made in Türkiye](https://img.shields.io/badge/Made%20in-T%C3%BCrkiye-red.svg)](#)
+
+**[🇬🇧 English](#-english)** · **[🇹🇷 Türkçe](#-türkçe)**
+
+</div>
+
+---
+
+## 🇬🇧 English
+
+### 💡 What is PLCloudSim?
+
+PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs in a real scan cycle. It is the simulation engine behind [☁️ PLCloud](https://github.com/tunagirit/plcloud), but it is designed as a standalone project, so you can also use it on its own, for example to test PLC logic in your CI pipeline.
+
+> ⚠️ **Status:** PLCloudSim is in early development. Nothing here is ready for production use yet. Star ⭐ the repo to follow along!
+
+### 🔗 How it works with PLCloud
+
+```
+┌─────────────────┐   WebSocket / gRPC    ┌──────────────────┐
+│    PLCloud      │ ◄──────────────────►  │   PLCloudSim     │
+│ (editor, web)   │  • load program       │ (virtual PLC)    │
+│                 │  • RUN / STOP         │ • scan cycle     │
+│                 │  • read / write tags  │ • OBs & timers   │
+│                 │  • live monitoring    │ • I/O image      │
+└─────────────────┘                       └──────────────────┘
+```
+
+### ✨ Planned Features
+
+- 🦀 **Written in Rust**: fast, safe and predictable timing
+- 🌐 **Runs anywhere**: compiled to WebAssembly for the browser, or as a native server process
+- 🔄 **Real scan cycle**: input image → program execution → output image
+- ⏱️ **Timers & counters**: TON, TOF, TP, CTU, CTD and more
+- 🧱 **Program organization**: cyclic, startup and time-interrupt tasks; function blocks with instance data
+- 🏷️ **Tag access**: read, write and force variables at runtime
+- 📡 **Open protocol**: a documented API so any client can connect
+- 🧪 **Headless mode**: automated testing of PLC logic in CI
+
+### 🗺️ Roadmap
+
+- [ ] 🏗️ Rust workspace & project structure
+- [ ] 📡 PLCloud ↔ PLCloudSim protocol specification
+- [ ] 🧠 Runtime core: memory model, data types, scan cycle
+- [ ] ⏱️ Standard library: timers, counters, edge detection
+- [ ] 🔌 WebSocket server for PLCloud
+- [ ] 🌐 WebAssembly build for in-browser simulation
+- [ ] 🧪 Headless test runner
+
+### 🤝 Contributing
+
+Contributions, ideas and feedback are very welcome! Feel free to open an [issue](../../issues) or submit a pull request.
+
+### 📜 License
+
+PLCloudSim is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+If you modify PLCloudSim and offer it to users over a network, you must make your modified source code available under the same license.
+
+---
+
+## 🇹🇷 Türkçe
+
+### 💡 PLCloudSim nedir?
+
+PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalıştıran açık kaynaklı bir **sanal PLC**'dir. [☁️ PLCloud](https://github.com/tunagirit/plcloud)'un simülasyon motorudur, ama bağımsız bir proje olarak tasarlanmıştır. Tek başına da kullanabilirsiniz, örneğin PLC mantığını CI sürecinizde test etmek için.
+
+> ⚠️ **Durum:** PLCloudSim erken geliştirme aşamasındadır. Henüz üretim ortamında kullanıma hazır değildir. Gelişmeleri takip etmek için repoya yıldız ⭐ verin!
+
+### 🔗 PLCloud ile nasıl çalışır?
+
+```
+┌─────────────────┐   WebSocket / gRPC    ┌──────────────────┐
+│    PLCloud      │ ◄──────────────────►  │   PLCloudSim     │
+│ (editör, web)   │  • programı yükle     │ (sanal PLC)      │
+│                 │  • RUN / STOP         │ • tarama döngüsü │
+│                 │  • tag oku / yaz      │ • OB ve timer    │
+│                 │  • canlı izleme       │ • I/O görüntüsü  │
+└─────────────────┘                       └──────────────────┘
+```
+
+### ✨ Planlanan Özellikler
+
+- 🦀 **Rust ile yazılır**: Hızlı, güvenli ve öngörülebilir zamanlama
+- 🌐 **Her yerde çalışır**: Tarayıcı için WebAssembly'ye derlenir ya da sunucuda yerel süreç olarak çalışır
+- 🔄 **Gerçek tarama döngüsü**: Giriş görüntüsü → program yürütme → çıkış görüntüsü
+- ⏱️ **Zamanlayıcı ve sayıcılar**: TON, TOF, TP, CTU, CTD ve dahası
+- 🧱 **Program organizasyonu**: Döngüsel, başlangıç ve zaman kesmesi görevleri; instance verili fonksiyon blokları
+- 🏷️ **Tag erişimi**: Çalışma anında değişken okuma, yazma ve zorlama
+- 📡 **Açık protokol**: Belgelenmiş API sayesinde her istemci bağlanabilir
+- 🧪 **Arayüzsüz mod**: PLC mantığının CI'da otomatik testi
+
+### 🗺️ Yol Haritası
+
+- [ ] 🏗️ Rust workspace ve proje yapısı
+- [ ] 📡 PLCloud ↔ PLCloudSim protokol tanımı
+- [ ] 🧠 Çalışma zamanı çekirdeği: bellek modeli, veri tipleri, tarama döngüsü
+- [ ] ⏱️ Standart kütüphane: zamanlayıcılar, sayıcılar, kenar algılama
+- [ ] 🔌 PLCloud için WebSocket sunucusu
+- [ ] 🌐 Tarayıcıda simülasyon için WebAssembly derlemesi
+- [ ] 🧪 Arayüzsüz test çalıştırıcı
+
+### 🤝 Katkıda Bulunma
+
+Katkılarınızı, fikirlerinizi ve geri bildirimlerinizi bekliyoruz! Bir [issue](../../issues) açabilir veya pull request gönderebilirsiniz.
+
+### 📜 Lisans
+
+PLCloudSim, [GNU Affero Genel Kamu Lisansı v3.0](LICENSE) ile lisanslanmıştır.
+PLCloudSim'i değiştirip ağ üzerinden kullanıcılara sunarsanız, değiştirdiğiniz kaynak kodu da aynı lisansla paylaşmanız gerekir.
+
+---
+
+<div align="center">
+
+### ™️ Trademark Notice / Marka Bildirimi
+
+<sub>SIMATIC, TIA Portal and PLCSIM are registered trademarks of Siemens AG. PLCloudSim is an independent project and is not affiliated with, endorsed by, or sponsored by Siemens AG. All other trademarks are the property of their respective owners.</sub>
+
+<sub>SIMATIC, TIA Portal ve PLCSIM, Siemens AG'nin tescilli markalarıdır. PLCloudSim bağımsız bir projedir; Siemens AG ile bağlantılı değildir, Siemens AG tarafından onaylanmamış veya desteklenmemektedir. Diğer tüm markalar ilgili sahiplerine aittir.</sub>
+
+<br>
+
+**#PLC #PLCSimulator #SoftPLC #IEC61131 #Rust #WebAssembly #IndustrialAutomation #Industry40 #OpenSource #Simulation**
+
+Made with ❤️ for automation engineers · Otomasyon mühendisleri için ❤️ ile yapıldı
+
+</div>
