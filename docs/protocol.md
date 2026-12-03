@@ -118,7 +118,7 @@ Tag names are case-sensitive strings such as `Motor_On`. Structured access (`Con
 ← { "jsonrpc": "2.0", "id": 1, "result": {
       "protocolVersion": "0.1",
       "server": "PLCloudSim 0.1.0",
-      "capabilities": { "programFormats": [], "force": true, "monitor": true } } }
+      "capabilities": { "programFormats": ["st"], "force": true, "monitor": true } } }
 ```
 
 Versioning rules:
@@ -171,7 +171,8 @@ Loads a program, like a download to a real PLC. The PLC is put into STOP first, 
 ← { "jsonrpc": "2.0", "id": 5, "result": { "state": "STOP", "tags": 12 } }
 ```
 
-- `format`: one of the `programFormats` from `session.hello`. The formats are not defined yet. They will be fixed once the compiler design is decided (see [open questions](#9-open-questions)).
+- `format`: one of the `programFormats` from `session.hello`. Version 0.1 defines one format:
+  - `"st"`: Structured Text source code. PLCloudSim compiles it itself; see [structured-text.md](structured-text.md) for the supported subset.
 - On a compile or validation error, fails with `-32005` and lists the problems in `error.data`:
 
 ```json
@@ -309,7 +310,7 @@ PLCloudSim codes:
 
 ## 9. Open questions
 
-- **Where does compilation happen?** Either PLCloud compiles ST/LAD/FBD into an intermediate format and sends that, or PLCloudSim accepts source code and compiles it itself. This decides the `program.load` formats.
+- ~~**Where does compilation happen?**~~ **Decided:** PLCloudSim compiles source code itself. One compiler, written once in Rust, is used by the simulator and (through WebAssembly) by the editor for live error checking.
 - **Multiple clients:** Several editors connected to the same simulator: who may write, and how are conflicts handled?
 - **Binary encoding:** JSON may become a bottleneck for large monitoring sets. A binary option (e.g. MessagePack) can be negotiated in `session.hello` later.
 - **Scan timing control:** Methods to change cycle time, pause, or run single scans step by step for debugging.
@@ -327,4 +328,5 @@ PLCloudSim codes:
 - **Canlı izleme:** `monitor.subscribe` ile abone olunur. Simülatör belirtilen aralıkla sadece **değişen** değerleri `monitor.update` bildirimiyle gönderir.
 - **Değerler:** Her değer tipiyle birlikte gönderilir, örneğin `{ "type": "BOOL", "value": true }`.
 - **Güvenlik:** Simülatör varsayılan olarak sadece kendi bilgisayardan (`127.0.0.1`) bağlantı kabul eder ve `Origin` başlığını kontrol eder. Böylece tarayıcıda açık başka bir site simülatöre bağlanamaz.
-- **Açık sorular:** Derlemenin nerede yapılacağı (PLCloud mu, PLCloudSim mi), çoklu istemci desteği, ikili (binary) kodlama ve adım adım tarama kontrolü henüz kararlaştırılmadı.
+- **Derleme:** PLCloudSim yapar. `program.load` şu an `"st"` (Structured Text kaynak kodu) formatını kabul eder.
+- **Açık sorular:** Çoklu istemci desteği, ikili (binary) kodlama ve adım adım tarama kontrolü henüz kararlaştırılmadı.

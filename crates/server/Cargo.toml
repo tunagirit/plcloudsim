@@ -14,3 +14,4 @@ path = "src/main.rs"
 
 [dependencies]
 plcloudsim-core.workspace = true
+plcloudsim-compiler.workspace = true

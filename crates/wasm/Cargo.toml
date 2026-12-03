@@ -13,4 +13,5 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 plcloudsim-core.workspace = true
+plcloudsim-compiler.workspace = true
 wasm-bindgen = "0.2"

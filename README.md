@@ -52,7 +52,10 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 
 - [x] 🏗️ Rust workspace & project structure
 - [x] 📡 PLCloud ↔ PLCloudSim [protocol specification](docs/protocol.md) (draft)
-- [ ] 🧠 Runtime core: memory model, data types, scan cycle
+- [x] 📝 [Structured Text](docs/structured-text.md) compiler: variables, IF/ELSIF/ELSE, expressions, type checking
+- [ ] 🔁 CASE, FOR, WHILE, REPEAT
+- [ ] 🧱 Functions and function blocks
+- [ ] 🧠 More data types: WORD, TIME, STRING, arrays, structures
 - [ ] ⏱️ Standard library: timers, counters, edge detection
 - [ ] 🔌 WebSocket server for PLCloud
 - [ ] 🌐 WebAssembly build for in-browser simulation
@@ -63,6 +66,7 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 ```
 crates/
 ├── core/     🧠 Runtime core, platform independent
+├── compiler/ 📝 Structured Text compiler
 ├── server/   🖥️ Native app for Windows, macOS and Linux
 └── wasm/     🌐 WebAssembly bindings for the browser
 ```
@@ -72,6 +76,9 @@ Requires [Rust](https://rustup.rs/) 1.85 or newer.
 ```bash
 # Run the native demo (a blinking lamp)
 cargo run -p plcloudsim-server
+
+# Compile and run your own Structured Text program
+cargo run -p plcloudsim-server -- examples/tank.st
 
 # Run all tests
 cargo test --workspace
@@ -127,7 +134,10 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 
 - [x] 🏗️ Rust workspace ve proje yapısı
 - [x] 📡 PLCloud ↔ PLCloudSim [protokol tanımı](docs/protocol.md) (taslak)
-- [ ] 🧠 Çalışma zamanı çekirdeği: bellek modeli, veri tipleri, tarama döngüsü
+- [x] 📝 [Structured Text](docs/structured-text.md) derleyicisi: değişkenler, IF/ELSIF/ELSE, ifadeler, tip denetimi
+- [ ] 🔁 CASE, FOR, WHILE, REPEAT
+- [ ] 🧱 Fonksiyonlar ve fonksiyon blokları
+- [ ] 🧠 Daha fazla veri tipi: WORD, TIME, STRING, diziler, yapılar
 - [ ] ⏱️ Standart kütüphane: zamanlayıcılar, sayıcılar, kenar algılama
 - [ ] 🔌 PLCloud için WebSocket sunucusu
 - [ ] 🌐 Tarayıcıda simülasyon için WebAssembly derlemesi
@@ -138,6 +148,7 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 ```
 crates/
 ├── core/     🧠 Çalışma zamanı çekirdeği, platformdan bağımsız
+├── compiler/ 📝 Structured Text derleyicisi
 ├── server/   🖥️ Windows, macOS ve Linux için yerel uygulama
 └── wasm/     🌐 Tarayıcı için WebAssembly bağlantıları
 ```
@@ -147,6 +158,9 @@ crates/
 ```bash
 # Yerel demoyu çalıştır (yanıp sönen lamba)
 cargo run -p plcloudsim-server
+
+# Kendi Structured Text programınızı derleyip çalıştırın
+cargo run -p plcloudsim-server -- examples/tank.st
 
 # Tüm testleri çalıştır
 cargo test --workspace

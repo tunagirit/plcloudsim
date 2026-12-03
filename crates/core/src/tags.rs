@@ -27,6 +27,18 @@ impl TagTable {
         self.tags.insert(name.into(), value);
     }
 
+    /// Changes an existing tag without allocating. Returns `false` if the
+    /// tag does not exist (nothing is changed then).
+    pub fn update(&mut self, name: &str, value: Value) -> bool {
+        match self.tags.get_mut(name) {
+            Some(slot) => {
+                *slot = value;
+                true
+            }
+            None => false,
+        }
+    }
+
     /// Number of tags in the table.
     pub fn len(&self) -> usize {
         self.tags.len()
@@ -56,6 +68,17 @@ mod tests {
         assert_eq!(tags.get("Motor_On"), Some(Value::Bool(true)));
         assert_eq!(tags.get("Missing"), None);
         assert_eq!(tags.len(), 1);
+    }
+
+    #[test]
+    fn update_changes_only_existing_tags() {
+        let mut tags = TagTable::new();
+        assert!(!tags.update("Missing", Value::Bool(true)));
+        assert!(tags.is_empty());
+
+        tags.set("Speed", Value::Real(1.0));
+        assert!(tags.update("Speed", Value::Real(2.0)));
+        assert_eq!(tags.get("Speed"), Some(Value::Real(2.0)));
     }
 
     #[test]

@@ -15,6 +15,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "plcloudsim-compiler"
+version = "0.1.0"
+dependencies = [
+ "plcloudsim-core",
+]
+
+[[package]]
 name = "plcloudsim-core"
 version = "0.1.0"
 
@@ -22,6 +29,7 @@ version = "0.1.0"
 name = "plcloudsim-server"
 version = "0.1.0"
 dependencies = [
+ "plcloudsim-compiler",
  "plcloudsim-core",
 ]
 
@@ -29,6 +37,7 @@ dependencies = [
 name = "plcloudsim-wasm"
 version = "0.1.0"
 dependencies = [
+ "plcloudsim-compiler",
  "plcloudsim-core",
  "wasm-bindgen",
 ]

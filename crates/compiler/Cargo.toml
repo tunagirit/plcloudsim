@@ -1,0 +1,12 @@
+[package]
+name = "plcloudsim-compiler"
+description = "IEC 61131-3 Structured Text compiler for PLCloudSim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+plcloudsim-core.workspace = true
