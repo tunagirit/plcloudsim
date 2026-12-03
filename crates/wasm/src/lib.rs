@@ -319,10 +319,16 @@ pub fn outline(source: &str) -> String {
 
 /// The PLCloudSim protocol (JSON-RPC 2.0) in the browser: same messages as
 /// the WebSocket server, without a network connection.
+///
+/// `handle` talks for the default client (number 0). A page that serves
+/// several clients, like the PLCloudSim app, calls `connect` for each one and
+/// `handleFrom` with its number; the notification listener gets the message
+/// and the number of the client it is for.
 #[wasm_bindgen]
 pub struct Protocol {
     hub: plcloudsim_protocol::Hub,
-    session: plcloudsim_protocol::SessionId,
+    clients: Vec<(u32, plcloudsim_protocol::SessionId)>,
+    next_client: u32,
     listener: Option<js_sys::Function>,
 }
 
@@ -340,21 +346,48 @@ impl Protocol {
         let session = hub.connect();
         Self {
             hub,
-            session,
+            clients: vec![(0, session)],
+            next_client: 1,
             listener: None,
         }
     }
 
-    /// Handles one JSON-RPC message. Returns the response, or `undefined`
-    /// for a notification.
+    /// Handles one JSON-RPC message of the default client. Returns the
+    /// response, or `undefined` for a notification.
     pub fn handle(&mut self, request: &str) -> Option<String> {
-        let reply = self.hub.handle(self.session, request);
+        self.handle_from(0, request)
+    }
+
+    /// Registers another client and returns its number.
+    pub fn connect(&mut self) -> u32 {
+        let number = self.next_client;
+        self.next_client += 1;
+        let session = self.hub.connect();
+        self.clients.push((number, session));
+        number
+    }
+
+    /// Removes a client; its subscriptions end.
+    pub fn disconnect(&mut self, client: u32) {
+        if let Some(i) = self.clients.iter().position(|(n, _)| *n == client) {
+            let (_, session) = self.clients.remove(i);
+            self.hub.disconnect(session);
+        }
+    }
+
+    /// Handles one JSON-RPC message of `client`. A client that is not
+    /// connected gets `undefined`.
+    #[wasm_bindgen(js_name = handleFrom)]
+    pub fn handle_from(&mut self, client: u32, request: &str) -> Option<String> {
+        let session = self.clients.iter().find(|(n, _)| *n == client)?.1;
+        let reply = self.hub.handle(session, request);
         self.deliver();
         reply.response
     }
 
     /// Sets the function that receives notifications (`monitor.update`,
-    /// `plc.stateChanged`) as JSON strings.
+    /// `plc.stateChanged`) as JSON strings, with the number of the client
+    /// they are for as the second argument.
     #[wasm_bindgen(js_name = onMessage)]
     pub fn on_message(&mut self, listener: js_sys::Function) {
         self.listener = Some(listener);
@@ -371,9 +404,16 @@ impl Protocol {
     fn deliver(&mut self) {
         let messages = self.hub.drain();
         if let Some(listener) = &self.listener {
-            for (_, message) in messages {
+            for (session, message) in messages {
+                let Some((client, _)) = self.clients.iter().find(|(_, s)| *s == session) else {
+                    continue;
+                };
                 // A throwing listener must not break the simulator.
-                let _ = listener.call1(&JsValue::NULL, &JsValue::from_str(&message));
+                let _ = listener.call2(
+                    &JsValue::NULL,
+                    &JsValue::from_str(&message),
+                    &JsValue::from(*client),
+                );
             }
         }
     }
@@ -462,6 +502,23 @@ mod tests {
             p.handle(r#"{"jsonrpc":"2.0","method":"plc.stop"}"#)
                 .is_none()
         );
+    }
+
+    #[test]
+    fn protocol_serves_several_clients() {
+        let mut p = Protocol::new();
+        let hello = r#"{"jsonrpc":"2.0","id":1,"method":"session.hello","params":{"protocolVersion":"0.1"}}"#;
+        let state = r#"{"jsonrpc":"2.0","id":2,"method":"plc.getState"}"#;
+        assert!(p.handle(hello).unwrap().contains("result"));
+        let other = p.connect();
+        assert_ne!(other, 0);
+        // The new client has to say hello itself.
+        assert!(p.handle_from(other, state).unwrap().contains("error"));
+        assert!(p.handle_from(other, hello).unwrap().contains("result"));
+        assert!(p.handle_from(other, state).unwrap().contains("STOP"));
+        p.disconnect(other);
+        assert_eq!(p.handle_from(other, state), None);
+        assert!(p.handle(state).unwrap().contains("STOP"));
     }
 
     #[test]

@@ -62,12 +62,17 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 - [ ] 🔗 VAR_IN_OUT, pointers/references, DATE / TIME_OF_DAY
 - [x] 🔌 WebSocket server for PLCloud: JSON-RPC, live monitoring, forcing, several clients, origin check
 - [x] 🌐 WebAssembly build for in-browser simulation, speaking the same protocol
+- [x] 🧪 PLCloudSim app: the virtual PLC in its own window, with a CPU panel (RUN/STOP, input switches, output LEDs)
 - [ ] 🔐 Authentication for shared servers
 - [ ] 🧪 Headless test runner
 
+### 🧪 Try it: the PLCloudSim app
+
+Open **<https://tunagirit.github.io/plcloudsim/>**: PLCloudSim as an app of its own, in its own window. It shows the CPU with RUN/STOP, a switch for every input and an LED for every output. You don't open it by hand: press **⬇ Download** in [PLCloud](https://tunagirit.github.io/plcloud/) and PLCloud opens the PLCloudSim window and loads your program into it. See [docs/app.md](docs/app.md).
+
 ### 📦 Download
 
-Ready-made builds of the server for Windows, macOS and Linux are on the [Releases](https://github.com/tunagirit/plcloudsim/releases) page. Unpack the archive and run `plcloudsim serve`, then pick *Simulator → PLCloudSim on this computer* in PLCloud. You don't need it for the PLCloud desktop app or the web version: both have the simulator built in.
+Ready-made builds of the server for Windows, macOS and Linux are on the [Releases](https://github.com/tunagirit/plcloudsim/releases) page. Unpack the archive and run `plcloudsim serve`, then pick *Simulator → PLCloudSim on this computer* in PLCloud. The web version of PLCloud uses the PLCloudSim app above instead; the PLCloud desktop app has PLCloudSim built in.
 
 ### 🚀 Getting Started
 
@@ -162,12 +167,17 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 - [ ] 🔗 VAR_IN_OUT, pointer/referanslar, DATE / TIME_OF_DAY
 - [x] 🔌 PLCloud için WebSocket sunucusu: JSON-RPC, canlı izleme, force, birden çok istemci, origin denetimi
 - [x] 🌐 Tarayıcıda simülasyon için aynı protokolü konuşan WebAssembly derlemesi
+- [x] 🧪 PLCloudSim uygulaması: kendi penceresinde, CPU paneliyle (RUN/STOP, giriş anahtarları, çıkış LED'leri) sanal PLC
 - [ ] 🔐 Paylaşılan sunucular için kimlik doğrulama
 - [ ] 🧪 Arayüzsüz test çalıştırıcı
 
+### 🧪 Deneyin: PLCloudSim uygulaması
+
+**<https://tunagirit.github.io/plcloudsim/>** adresini açın: kendi penceresinde çalışan, ayrı bir uygulama olarak PLCloudSim. RUN/STOP'lu CPU'yu, her giriş için bir anahtarı ve her çıkış için bir LED'i gösterir. Elle açmanıza gerek yok: [PLCloud](https://tunagirit.github.io/plcloud/)'da **⬇ Yükle**'ye basın; PLCloud, PLCloudSim penceresini açar ve programınızı ona yükler. Ayrıntılar [docs/app.md](docs/app.md) dosyasında.
+
 ### 📦 İndirme
 
-Windows, macOS ve Linux için hazır sunucu dosyaları [Releases](https://github.com/tunagirit/plcloudsim/releases) sayfasındadır. Arşivi açın, `plcloudsim serve` komutunu çalıştırın ve PLCloud'da *Simülatör → Bu bilgisayardaki PLCloudSim* seçin. PLCloud masaüstü uygulaması ve web sürümü için buna gerek yoktur: ikisinde de simülatör yerleşiktir.
+Windows, macOS ve Linux için hazır sunucu dosyaları [Releases](https://github.com/tunagirit/plcloudsim/releases) sayfasındadır. Arşivi açın, `plcloudsim serve` komutunu çalıştırın ve PLCloud'da *Simülatör → Bu bilgisayardaki PLCloudSim* seçin. PLCloud'un web sürümü bunun yerine yukarıdaki PLCloudSim uygulamasını kullanır; PLCloud masaüstü uygulamasında PLCloudSim yerleşiktir.
 
 ### 🚀 Başlarken
 
