@@ -115,6 +115,7 @@ impl<'p> Machine<'p> {
                 let v = self.eval(value, base)?;
                 let at = self.addr(target, base)?;
                 self.mem[at] = fit(v, *max_len);
+                self.prog.written(at, self.mem);
             }
             Stmt::Copy {
                 target,
@@ -240,6 +241,7 @@ impl<'p> Machine<'p> {
         for (output, value) in outputs.iter().zip(values) {
             let at = self.addr(&output.target, base)?;
             self.mem[at] = fit(convert(value, output.elem), output.max_len);
+            self.prog.written(at, self.mem);
         }
         Ok(())
     }

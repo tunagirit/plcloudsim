@@ -215,6 +215,23 @@ In FAULT the PLC stops scanning and reports the message. Starting it again clear
 
 Every elementary variable of the program and every global variable is a tag: `Lamp`, `Buffer[3]`, `Grid[1,2]`, `Motor.Speed`, `T1.ET`. Enumerations appear as DINT. `VAR_TEMP` variables are not tags.
 
+## Direct addresses
+
+A global variable can be located at a direct address of the PLC's memory:
+
+```
+VAR_GLOBAL
+    Start  AT %IX0.0 : BOOL;
+    Lamps  AT %QB0   : BYTE;
+    Level  AT %MW10  : INT;
+    Speed  AT %VD100 : REAL;
+END_VAR
+```
+
+`%` + area + size + byte[.bit]. The area is any letters (`I`, `Q`, `M`, `V`, `SM`, `AI`, …); the size is `X` (bit; may be left out: `%I0.0`), `B` (byte), `W` (word) or `D` (double word). The type must fit: BOOL for a bit, BYTE/SINT/USINT for a byte, WORD/INT/UINT for a word, DWORD/DINT/UDINT/REAL for a double word.
+
+Each area is byte memory, big-endian as on S7 CPUs, so variables at overlapping addresses share it: writing `Lamps` changes `%QX0.0` … `%QX0.7`, and `%MW10` is `%MB10` (high byte) and `%MB11` (low byte). Initial values and values written from outside reach the overlapping variables too.
+
 ## Not supported yet
 
 | Feature | Notes |
@@ -224,4 +241,3 @@ Every elementary variable of the program and every global variable is a tag: `La
 | `DATE`, `TIME_OF_DAY`, `DATE_AND_TIME`, `LTIME`, `WSTRING`, `CHAR` | Planned |
 | More than one `PROGRAM`, tasks with different cycle times | Planned |
 | Methods and interfaces (object-oriented extensions) | Later |
-| Siemens absolute addresses `%I0.0`, `%Q0.0`, `%MW10` | To be decided |

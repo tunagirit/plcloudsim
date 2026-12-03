@@ -279,6 +279,22 @@ pub struct CompiledProgram {
     pub body: Vec<Stmt>,
     pub function_blocks: Vec<FbCode>,
     pub functions: Vec<FunctionCode>,
+    /// Global variables located at direct addresses (`AT %QB0`).
+    pub located: Vec<crate::located::Located>,
+    /// For every static slot: its index in `located`, or `usize::MAX`.
+    pub located_at: Vec<usize>,
+}
+
+impl CompiledProgram {
+    /// After slot `at` was written: updates located variables sharing its memory.
+    pub fn written(&self, at: usize, mem: &mut [Value]) {
+        if let Some(&k) = self.located_at.get(at)
+            && k != usize::MAX
+            && !self.located[k].overlaps.is_empty()
+        {
+            crate::located::propagate(&self.located, k, mem);
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

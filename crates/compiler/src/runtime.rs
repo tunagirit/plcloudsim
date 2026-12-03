@@ -13,6 +13,8 @@ pub struct StProgram {
     program: CompiledProgram,
     mem: Vec<Value>,
     initialized: bool,
+    /// The value last written to each tag, to tell writes from outside.
+    published: Vec<Value>,
 }
 
 impl StProgram {
@@ -23,10 +25,12 @@ impl StProgram {
 
     pub fn new(program: CompiledProgram) -> Self {
         let mem = program.image.clone();
+        let published = program.tags.iter().map(|t| mem[t.slot].clone()).collect();
         Self {
             program,
             mem,
             initialized: false,
+            published,
         }
     }
 
@@ -34,11 +38,21 @@ impl StProgram {
         &self.program
     }
 
-    fn write_tags(&self, ctx: &mut ScanContext<'_>) {
-        for tag in &self.program.tags {
+    fn write_tags(&mut self, ctx: &mut ScanContext<'_>) {
+        for (tag, published) in self.program.tags.iter().zip(&mut self.published) {
             let value = &self.mem[tag.slot];
             if !ctx.tags.update(&tag.name, value.clone()) {
                 ctx.tags.set(tag.name.clone(), value.clone());
+            }
+            published.clone_from(value);
+        }
+    }
+
+    /// Located variables with an initial value share it with the variables overlapping them.
+    fn share_initial_values(&mut self) {
+        for (k, l) in self.program.located.iter().enumerate() {
+            if self.program.image[l.slot] != l.elem.default_value() {
+                crate::located::propagate(&self.program.located, k, &mut self.mem);
             }
         }
     }
@@ -58,17 +72,19 @@ impl Program for StProgram {
             self.mem = self.program.image.clone();
             self.initialized = true;
         }
+        self.share_initial_values();
         self.write_tags(ctx);
     }
 
     fn scan(&mut self, ctx: &mut ScanContext<'_>) -> Result<(), String> {
         // Pick up values written from outside since the last scan.
-        for tag in &self.program.tags {
+        for (tag, published) in self.program.tags.iter().zip(&self.published) {
             if let Some(value) = ctx.tags.get(&tag.name)
                 && tag.elem.matches(value)
-                && *value != self.mem[tag.slot]
+                && value != published
             {
                 self.mem[tag.slot] = value.clone();
+                self.program.written(tag.slot, &mut self.mem);
             }
         }
 

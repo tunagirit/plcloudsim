@@ -63,6 +63,8 @@ pub struct VarDecl {
     pub name: Ident,
     pub ty: TypeSpec,
     pub init: Option<Init>,
+    /// `AT %IX0.0`: the direct address the variable is located at.
+    pub location: Option<(String, Span)>,
 }
 
 #[derive(Debug, Clone)]

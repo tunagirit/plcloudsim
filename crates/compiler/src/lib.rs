@@ -33,6 +33,7 @@ mod diagnostic;
 mod exec;
 pub mod ir;
 mod lexer;
+pub mod located;
 mod parser;
 mod runtime;
 

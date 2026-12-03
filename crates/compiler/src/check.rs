@@ -194,6 +194,7 @@ pub fn check(files: &[&ast::SourceFile], d: &mut Diagnostics) -> Option<Compiled
         globals: Builder::default(),
         const_ctx: None,
         loop_depth: 0,
+        located: Vec::new(),
     };
     c.collect(files);
     c.run()
@@ -219,6 +220,8 @@ struct Checker<'a, 'd> {
     /// Set while checking something that must be constant; holds the error message.
     const_ctx: Option<&'static str>,
     loop_depth: usize,
+    /// Global variables located at direct addresses.
+    located: Vec<crate::located::Located>,
 }
 
 impl<'a> Checker<'a, '_> {
@@ -407,7 +410,16 @@ impl<'a> Checker<'a, '_> {
         let mut retain = std::mem::take(&mut self.globals.retain);
         retain.extend(layout.retain);
 
+        let mut located = std::mem::take(&mut self.located);
+        crate::located::link(&mut located);
+        let mut located_at = vec![usize::MAX; image.len()];
+        for (i, l) in located.iter().enumerate() {
+            located_at[l.slot] = i;
+        }
+
         Some(CompiledProgram {
+            located,
+            located_at,
             name: program.name.name.clone(),
             static_size: image.len(),
             image,
@@ -757,6 +769,28 @@ impl<'a> Checker<'a, '_> {
             }
 
             let offset = b.size;
+            if let Some((text, span)) = &decl.location {
+                let located = if block.section != VarSection::Global {
+                    Err(
+                        "only global variables (VAR_GLOBAL) can be located at a direct address"
+                            .to_string(),
+                    )
+                } else if let Ty::Elem(elem) = &ty {
+                    crate::located::parse_location(text)
+                        .and_then(|at| crate::located::check_type(&at, *elem).map(|()| (at, *elem)))
+                } else {
+                    Err("only elementary variables can be located at a direct address".to_string())
+                };
+                match located {
+                    Ok((at, elem)) => self.located.push(crate::located::Located {
+                        slot: offset,
+                        elem,
+                        at,
+                        overlaps: Vec::new(),
+                    }),
+                    Err(message) => self.d.error(*span, message),
+                }
+            }
             let mut image = self.default_image(&ty);
             if let Some(init) = &decl.init {
                 self.apply_init(&mut image, &ty, init, &decl.name.name);

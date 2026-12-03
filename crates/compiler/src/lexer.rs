@@ -16,6 +16,8 @@ pub enum TokenKind {
     Duration(i64),
     /// The type part of a typed literal: `INT#` or `Color#`.
     TypePrefix(String),
+    /// A direct address after `%`, e.g. `IX0.0`, `QB0`, `VW100`, `AIW0`.
+    Direct(String),
 
     // Keywords
     Program,
@@ -254,6 +256,13 @@ pub fn lex(src: &str, d: &mut Diagnostics) -> Vec<Token> {
                 // Siemens SCL local variable: #name
                 lx.pos += 1;
                 lx.word(d)
+            }
+            '%' if lx.peek(1).is_some_and(|c| c.is_ascii_alphabetic()) => {
+                lx.pos += 1;
+                let from = lx.pos;
+                lx.eat_while(|c| c.is_ascii_alphanumeric() || c == '.');
+                let text: String = lx.chars[from..lx.pos].iter().map(|(_, c)| *c).collect();
+                Some(TokenKind::Direct(text.to_ascii_uppercase()))
             }
             _ => lx.punct(d),
         };

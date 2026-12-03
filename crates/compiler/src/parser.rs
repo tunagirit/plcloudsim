@@ -279,6 +279,17 @@ impl Parser<'_> {
         while self.eat(&T::Comma) {
             names.push(self.ident("a variable name")?);
         }
+        let mut location = None;
+        if matches!(self.peek(), T::Ident(w) if w.eq_ignore_ascii_case("AT")) {
+            self.bump();
+            if let T::Direct(text) = self.peek() {
+                let text = text.clone();
+                let span = self.bump().span;
+                location = Some((text, span));
+            } else {
+                return self.error_expected("a direct address such as %IX0.0");
+            }
+        }
         self.expect(T::Colon)?;
         let ty = self.type_spec()?;
         let init = if self.eat(&T::Assign) {
@@ -293,6 +304,7 @@ impl Parser<'_> {
                 name,
                 ty: ty.clone(),
                 init: init.clone(),
+                location: location.clone(),
             });
         }
         Ok(())
