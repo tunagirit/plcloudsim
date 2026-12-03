@@ -15,3 +15,10 @@ path = "src/main.rs"
 [dependencies]
 plcloudsim-core.workspace = true
 plcloudsim-compiler.workspace = true
+plcloudsim-protocol.workspace = true
+tokio = { version = "1", features = ["rt", "net", "time", "sync", "macros", "signal"] }
+tokio-tungstenite = "0.28"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+
+[dev-dependencies]
+serde_json = "1"

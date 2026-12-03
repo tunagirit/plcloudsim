@@ -25,7 +25,7 @@ pub struct ScanContext<'a> {
 }
 
 /// A program the PLC executes cyclically (comparable to a cyclic task).
-pub trait Program {
+pub trait Program: Send {
     /// Called when the PLC goes from STOP to RUN (startup task).
     fn startup(&mut self, _ctx: &mut ScanContext<'_>) {}
 

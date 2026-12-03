@@ -69,6 +69,8 @@ All messages follow JSON-RPC 2.0.
 { "jsonrpc": "2.0", "method": "plc.stateChanged", "params": { "state": "STOP" } }
 ```
 
+Batch requests (JSON arrays) are not supported and fail with `-32600`.
+
 Requests may be sent without waiting for earlier responses. The simulator processes requests from one connection **in order** and always between two scans, never in the middle of one.
 
 ---
@@ -151,12 +153,14 @@ Versioning rules:
 
 ```json
 → { "jsonrpc": "2.0", "id": 2, "method": "plc.getState" }
-← { "jsonrpc": "2.0", "id": 2, "result": { "state": "RUN", "scanCount": 1520, "uptimeMs": 15200 } }
+← { "jsonrpc": "2.0", "id": 2, "result": { "state": "RUN", "scanCount": 1520, "uptimeMs": 15200, "program": "Main" } }
 ```
+
+`program` is present once a program is loaded, `fault` (the error message) while in FAULT.
 
 #### `plc.start`
 
-Switches to RUN and runs the startup routine once. Does nothing if already in RUN.
+Switches to RUN and runs the startup routine once, which sets all variables to their initial values (`RETAIN` variables keep theirs after the first start). Values written with `tags.write` while the PLC was not in RUN are applied again after the startup routine, so inputs can be prepared in STOP. Also leaves FAULT. Does nothing if already in RUN.
 
 ```json
 → { "jsonrpc": "2.0", "id": 3, "method": "plc.start" }
@@ -188,6 +192,8 @@ Loads a program, like a download to a real PLC. The PLC is put into STOP first, 
 
 - `format`: one of the `programFormats` from `session.hello`. Version 0.1 defines one format:
   - `"st"`: Structured Text source code. PLCloudSim compiles it itself; see [structured-text.md](structured-text.md) for the supported subset.
+- `name` is optional and defaults to the name of the `PROGRAM`.
+- After loading, `tags.list` already shows every variable with its initial value.
 - On a compile or validation error, fails with `-32005` and lists the problems in `error.data`:
 
 ```json
@@ -215,7 +221,7 @@ Loads a program, like a download to a real PLC. The PLC is put into STOP first, 
       "Speed": { "type": "REAL", "value": 12.5 } } } }
 ```
 
-Fails with `-32001` if any name is unknown (`error.data.names` lists them). Values are read between scans, so all values in one response belong to the **same scan**.
+Without `names`, all tags are returned. Fails with `-32001` if any name is unknown (`error.data.names` lists them). Values are read between scans, so all values in one response belong to the **same scan**.
 
 #### `tags.write`
 
@@ -257,10 +263,11 @@ Asks the simulator to push tag values regularly.
 ```json
 → { "jsonrpc": "2.0", "id": 11, "method": "monitor.subscribe",
     "params": { "names": ["Lamp", "Speed"], "intervalMs": 100 } }
-← { "jsonrpc": "2.0", "id": 11, "result": { "subscriptionId": "s1" } }
+← { "jsonrpc": "2.0", "id": 11, "result": { "subscriptionId": "s1", "intervalMs": 100 } }
 ```
 
-- `intervalMs`: the minimum time between updates. The simulator may send updates less often but never more often. Default `100`, minimum `10`.
+- `names`: the tags to watch. Without `names`, all tags are watched. Unknown names fail with `-32001`.
+- `intervalMs`: the minimum time between updates. The simulator may send updates less often but never more often. Default `100`, smaller values are raised to `10`. The response contains the interval actually used.
 - An update is only sent if at least one value changed since the previous update.
 
 The simulator then sends notifications:
@@ -271,7 +278,7 @@ The simulator then sends notifications:
       "values": { "Lamp": { "type": "BOOL", "value": false } } } }
 ```
 
-`values` contains **only the tags that changed**. A client that needs the full picture calls `tags.read` once after subscribing.
+`values` contains **only the tags that changed**. The first update after subscribing contains all watched tags.
 
 #### `monitor.unsubscribe`
 
@@ -318,7 +325,8 @@ PLCloudSim codes:
 ## 8. Security
 
 - The native server listens on **`127.0.0.1` only** by default. Listening on other interfaces must be enabled explicitly.
-- The server checks the WebSocket `Origin` header against an allowlist, so that a random website open in the user's browser cannot connect to the local simulator.
+- The server checks the WebSocket `Origin` header, so that a random website open in the user's browser cannot connect to the local simulator. Accepted without configuration: no `Origin` header (clients that are not browsers), `http(s)://localhost`, `http(s)://127.0.0.1`, `http(s)://[::1]` on any port, and the Tauri desktop app (`tauri://localhost`, `http(s)://tauri.localhost`). Other origins are rejected with HTTP 403 unless allowed with `--allow-origin <origin>`.
+- Connections to any other path than `/v0` are rejected with HTTP 404.
 - Authentication (a token in `session.hello`) is planned for when the simulator can run on a shared server.
 
 ---
@@ -343,6 +351,7 @@ PLCloudSim codes:
 - **Canlı izleme:** `monitor.subscribe` ile abone olunur. Simülatör belirtilen aralıkla sadece **değişen** değerleri `monitor.update` bildirimiyle gönderir.
 - **Değerler:** Her değer tipiyle birlikte gönderilir, örneğin `{ "type": "BOOL", "value": true }`. 64 bitlik tipler (`LINT`, `ULINT`, `LWORD`) hassasiyet kaybı olmasın diye metin olarak, `TIME` milisaniye olarak gönderilir. Diziler, yapılar ve FB instance'larının her elemanı ayrı bir tag'dir: `Buffer[3]`, `Motor.Speed`, `T1.ET`.
 - **PLC durumu:** `STOP`, `RUN` veya `FAULT`. Program çalışırken hata olursa (dizi sınırı aşımı, bir taramada 1 000 000'dan fazla döngü, çok derin çağrı) PLC `FAULT` durumuna geçer ve hata mesajı da gönderilir. `plc.start` hatayı temizler.
-- **Güvenlik:** Simülatör varsayılan olarak sadece kendi bilgisayardan (`127.0.0.1`) bağlantı kabul eder ve `Origin` başlığını kontrol eder. Böylece tarayıcıda açık başka bir site simülatöre bağlanamaz.
+- **Güvenlik:** Simülatör varsayılan olarak sadece kendi bilgisayardan (`127.0.0.1`) bağlantı kabul eder ve `Origin` başlığını kontrol eder. Böylece tarayıcıda açık başka bir site simülatöre bağlanamaz. `localhost` sayfaları ve Tauri masaüstü uygulaması her zaman kabul edilir; başka bir adres için `--allow-origin <adres>` kullanılır.
+- **STOP'ta yazma:** PLC STOP'tayken `tags.write` ile yazılan değerler `plc.start` sonrasında tekrar uygulanır, böylece girişler önceden hazırlanabilir.
 - **Derleme:** PLCloudSim yapar. `program.load` şu an `"st"` (Structured Text kaynak kodu) formatını kabul eder.
 - **Açık sorular:** Çoklu istemci desteği, ikili (binary) kodlama ve adım adım tarama kontrolü henüz kararlaştırılmadı.

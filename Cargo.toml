@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/compiler", "crates/server", "crates/wasm"]
+members = ["crates/core", "crates/compiler", "crates/protocol", "crates/server", "crates/wasm"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,7 @@ authors = ["PLCloud contributors"]
 [workspace.dependencies]
 plcloudsim-core = { path = "crates/core" }
 plcloudsim-compiler = { path = "crates/compiler" }
+plcloudsim-protocol = { path = "crates/protocol" }
 
 [profile.release]
 lto = true

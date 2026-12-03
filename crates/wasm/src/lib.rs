@@ -16,6 +16,16 @@
 //! sim.start();
 //! sim.scan(10); // milliseconds since previous scan
 //! ```
+//!
+//! [`Protocol`] speaks the same JSON-RPC messages as the native WebSocket
+//! server (`docs/protocol.md`), so PLCloud can use one client for both:
+//!
+//! ```js
+//! const sim = new Protocol();
+//! sim.onMessage((json) => console.log(JSON.parse(json))); // notifications
+//! sim.handle('{"jsonrpc":"2.0","id":1,"method":"session.hello","params":{"protocolVersion":"0.1"}}');
+//! setInterval(() => sim.tick(10), 10); // the page drives the scan cycle
+//! ```
 
 use std::time::Duration;
 
@@ -193,6 +203,68 @@ impl Simulator {
     }
 }
 
+/// The PLCloudSim protocol (JSON-RPC 2.0) in the browser: same messages as
+/// the WebSocket server, without a network connection.
+#[wasm_bindgen]
+pub struct Protocol {
+    hub: plcloudsim_protocol::Hub,
+    session: plcloudsim_protocol::SessionId,
+    listener: Option<js_sys::Function>,
+}
+
+impl Default for Protocol {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[wasm_bindgen]
+impl Protocol {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        let mut hub = plcloudsim_protocol::Hub::new();
+        let session = hub.connect();
+        Self {
+            hub,
+            session,
+            listener: None,
+        }
+    }
+
+    /// Handles one JSON-RPC message. Returns the response, or `undefined`
+    /// for a notification.
+    pub fn handle(&mut self, request: &str) -> Option<String> {
+        let reply = self.hub.handle(self.session, request);
+        self.deliver();
+        reply.response
+    }
+
+    /// Sets the function that receives notifications (`monitor.update`,
+    /// `plc.stateChanged`) as JSON strings.
+    #[wasm_bindgen(js_name = onMessage)]
+    pub fn on_message(&mut self, listener: js_sys::Function) {
+        self.listener = Some(listener);
+    }
+
+    /// Advances time by `delta_ms`: runs one scan in RUN and sends due
+    /// notifications. Call it once per cycle, e.g. every 10 ms.
+    pub fn tick(&mut self, delta_ms: f64) {
+        let delta = Duration::from_secs_f64(delta_ms.max(0.0) / 1000.0);
+        self.hub.tick(delta);
+        self.deliver();
+    }
+
+    fn deliver(&mut self) {
+        let messages = self.hub.drain();
+        if let Some(listener) = &self.listener {
+            for (_, message) in messages {
+                // A throwing listener must not break the simulator.
+                let _ = listener.call1(&JsValue::NULL, &JsValue::from_str(&message));
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -252,5 +324,29 @@ mod tests {
         sim.set_bool("Start_Button", true);
         assert_eq!(sim.get_bool("Start_Button"), Some(true));
         assert_eq!(sim.get_bool("Missing"), None);
+    }
+
+    #[test]
+    fn protocol_handles_json_rpc() {
+        let mut p = Protocol::new();
+        let hello = p
+            .handle(r#"{"jsonrpc":"2.0","id":1,"method":"session.hello","params":{"protocolVersion":"0.1"}}"#)
+            .expect("response");
+        assert!(hello.contains(r#""protocolVersion":"0.1""#));
+        let load = p
+            .handle(r#"{"jsonrpc":"2.0","id":2,"method":"program.load","params":{"format":"st","source":"PROGRAM Main VAR N : INT; END_VAR N := N + 1; END_PROGRAM"}}"#)
+            .expect("response");
+        assert!(load.contains(r#""tags":1"#), "{load}");
+        p.handle(r#"{"jsonrpc":"2.0","id":3,"method":"plc.start"}"#);
+        p.tick(10.0);
+        p.tick(10.0);
+        let read = p
+            .handle(r#"{"jsonrpc":"2.0","id":4,"method":"tags.read","params":{"names":["N"]}}"#)
+            .expect("response");
+        assert!(read.contains(r#""value":2"#), "{read}");
+        assert!(
+            p.handle(r#"{"jsonrpc":"2.0","method":"plc.stop"}"#)
+                .is_none()
+        );
     }
 }

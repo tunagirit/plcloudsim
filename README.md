@@ -60,8 +60,9 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 - [x] 🏭 Siemens SCL syntax: `#local`, `"quoted"` names, `REGION`, `BEGIN`
 - [x] 💥 FAULT state for run-time errors (array bounds, watchdog, endless recursion)
 - [ ] 🔗 VAR_IN_OUT, pointers/references, DATE / TIME_OF_DAY
-- [ ] 🔌 WebSocket server for PLCloud
-- [ ] 🌐 WebAssembly build for in-browser simulation
+- [x] 🔌 WebSocket server for PLCloud: JSON-RPC, live monitoring, forcing, several clients, origin check
+- [x] 🌐 WebAssembly build for in-browser simulation, speaking the same protocol
+- [ ] 🔐 Authentication for shared servers
 - [ ] 🧪 Headless test runner
 
 ### 🚀 Getting Started
@@ -70,6 +71,7 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 crates/
 ├── core/     🧠 Runtime core, platform independent
 ├── compiler/ 📝 Structured Text compiler
+├── protocol/ 📡 PLCloud protocol (JSON-RPC), shared by server and wasm
 ├── server/   🖥️ Native app for Windows, macOS and Linux
 └── wasm/     🌐 WebAssembly bindings for the browser
 ```
@@ -77,11 +79,20 @@ crates/
 Requires [Rust](https://rustup.rs/) 1.88 or newer.
 
 ```bash
-# Run the native demo (a blinking lamp)
+# Start the WebSocket server for PLCloud on ws://127.0.0.1:7461/v0
 cargo run -p plcloudsim-server
 
-# Compile and run your own Structured Text program
-cargo run -p plcloudsim-server -- examples/tank.st
+# ...with a program loaded and running
+cargo run -p plcloudsim-server -- serve examples/traffic_light.st --start
+
+# Run a program in the console and print its tags
+cargo run -p plcloudsim-server -- run examples/tank.st
+
+# Only check a program for errors (handy in CI)
+cargo run -p plcloudsim-server -- check examples/tank.st
+
+# All options
+cargo run -p plcloudsim-server -- --help
 
 # Run all tests
 cargo test --workspace
@@ -145,8 +156,9 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 - [x] 🏭 Siemens SCL sözdizimi: `#yerel`, `"tırnaklı"` isimler, `REGION`, `BEGIN`
 - [x] 💥 Çalışma zamanı hataları için FAULT durumu (dizi sınırı, watchdog, sonsuz özyineleme)
 - [ ] 🔗 VAR_IN_OUT, pointer/referanslar, DATE / TIME_OF_DAY
-- [ ] 🔌 PLCloud için WebSocket sunucusu
-- [ ] 🌐 Tarayıcıda simülasyon için WebAssembly derlemesi
+- [x] 🔌 PLCloud için WebSocket sunucusu: JSON-RPC, canlı izleme, force, birden çok istemci, origin denetimi
+- [x] 🌐 Tarayıcıda simülasyon için aynı protokolü konuşan WebAssembly derlemesi
+- [ ] 🔐 Paylaşılan sunucular için kimlik doğrulama
 - [ ] 🧪 Arayüzsüz test çalıştırıcı
 
 ### 🚀 Başlarken
@@ -155,6 +167,7 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 crates/
 ├── core/     🧠 Çalışma zamanı çekirdeği, platformdan bağımsız
 ├── compiler/ 📝 Structured Text derleyicisi
+├── protocol/ 📡 PLCloud protokolü (JSON-RPC), sunucu ve wasm ortak kullanır
 ├── server/   🖥️ Windows, macOS ve Linux için yerel uygulama
 └── wasm/     🌐 Tarayıcı için WebAssembly bağlantıları
 ```
@@ -162,11 +175,20 @@ crates/
 [Rust](https://rustup.rs/) 1.88 veya üstü gerekir.
 
 ```bash
-# Yerel demoyu çalıştır (yanıp sönen lamba)
+# PLCloud için WebSocket sunucusunu başlat: ws://127.0.0.1:7461/v0
 cargo run -p plcloudsim-server
 
-# Kendi Structured Text programınızı derleyip çalıştırın
-cargo run -p plcloudsim-server -- examples/tank.st
+# ...bir program yükleyip RUN'a alarak
+cargo run -p plcloudsim-server -- serve examples/traffic_light.st --start
+
+# Bir programı konsolda çalıştırıp tag'lerini yazdır
+cargo run -p plcloudsim-server -- run examples/tank.st
+
+# Programı sadece hatalar için denetle (CI için kullanışlı)
+cargo run -p plcloudsim-server -- check examples/tank.st
+
+# Tüm seçenekler
+cargo run -p plcloudsim-server -- --help
 
 # Tüm testleri çalıştır
 cargo test --workspace
