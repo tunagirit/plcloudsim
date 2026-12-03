@@ -65,6 +65,10 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 - [ ] 🔐 Authentication for shared servers
 - [ ] 🧪 Headless test runner
 
+### 📦 Download
+
+Ready-made builds of the server for Windows, macOS and Linux are on the [Releases](https://github.com/tunagirit/plcloudsim/releases) page. Unpack the archive and run `plcloudsim serve`, then pick *Simulator → PLCloudSim on this computer* in PLCloud. You don't need it for the PLCloud desktop app or the web version: both have the simulator built in.
+
 ### 🚀 Getting Started
 
 ```
@@ -160,6 +164,10 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 - [x] 🌐 Tarayıcıda simülasyon için aynı protokolü konuşan WebAssembly derlemesi
 - [ ] 🔐 Paylaşılan sunucular için kimlik doğrulama
 - [ ] 🧪 Arayüzsüz test çalıştırıcı
+
+### 📦 İndirme
+
+Windows, macOS ve Linux için hazır sunucu dosyaları [Releases](https://github.com/tunagirit/plcloudsim/releases) sayfasındadır. Arşivi açın, `plcloudsim serve` komutunu çalıştırın ve PLCloud'da *Simülatör → Bu bilgisayardaki PLCloudSim* seçin. PLCloud masaüstü uygulaması ve web sürümü için buna gerek yoktur: ikisinde de simülatör yerleşiktir.
 
 ### 🚀 Başlarken
 
