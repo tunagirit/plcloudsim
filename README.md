@@ -51,7 +51,7 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 ### 🗺️ Roadmap
 
 - [x] 🏗️ Rust workspace & project structure
-- [ ] 📡 PLCloud ↔ PLCloudSim protocol specification
+- [x] 📡 PLCloud ↔ PLCloudSim [protocol specification](docs/protocol.md) (draft)
 - [ ] 🧠 Runtime core: memory model, data types, scan cycle
 - [ ] ⏱️ Standard library: timers, counters, edge detection
 - [ ] 🔌 WebSocket server for PLCloud
@@ -126,7 +126,7 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 ### 🗺️ Yol Haritası
 
 - [x] 🏗️ Rust workspace ve proje yapısı
-- [ ] 📡 PLCloud ↔ PLCloudSim protokol tanımı
+- [x] 📡 PLCloud ↔ PLCloudSim [protokol tanımı](docs/protocol.md) (taslak)
 - [ ] 🧠 Çalışma zamanı çekirdeği: bellek modeli, veri tipleri, tarama döngüsü
 - [ ] ⏱️ Standart kütüphane: zamanlayıcılar, sayıcılar, kenar algılama
 - [ ] 🔌 PLCloud için WebSocket sunucusu
