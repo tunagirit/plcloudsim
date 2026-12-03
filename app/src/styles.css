@@ -236,197 +236,416 @@ button.bool.on {
   border-color: #f0b429;
 }
 
-.cpu-leds {
+/* ─── The PLC ───────────────────────────────────────────────────────────── */
+
+.plc-rack {
   display: flex;
-  gap: 10px;
-  font-size: 11px;
-  font-weight: 700;
+  align-items: stretch;
+  gap: 6px;
+  margin: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
-.cpu-led {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #b6c2cf;
-}
-.cpu-led-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: #556170;
-}
-.cpu-led.run.on .cpu-led-dot {
-  background: #3fd16b;
-  box-shadow: 0 0 6px #3fd16b;
-}
-.cpu-led.stop.on .cpu-led-dot {
-  background: #f0b429;
-  box-shadow: 0 0 6px #f0b429;
-}
-.cpu-led.error.on .cpu-led-dot {
-  background: #ff5b5b;
-  box-shadow: 0 0 6px #ff5b5b;
-}
-.cpu-led.sf.on .cpu-led-dot {
-  background: #ff5b5b;
-  box-shadow: 0 0 6px #ff5b5b;
-}
-.sim-cpu {
-  margin: 10px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: linear-gradient(#3b4450, #2a313a);
-  color: #e6edf3;
+.plc {
+  --housing: #3d4247;
+  --housing-2: #2f3337;
+  --strip: #24272a;
+  --print: #d8dde2;
+  flex: none;
+  min-width: 300px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--housing), var(--housing-2));
+  color: var(--print);
+  box-shadow:
+    0 1px 0 #5a6067 inset,
+    0 6px 16px rgb(0 0 0 / 30%);
+  font-size: 11px;
+  user-select: none;
 }
-.sim-row.sim-top {
+.sim-cpu.plain {
+  margin: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* Terminal strips: one screw per point, the common and the supply at the ends. */
+.plc-terminals {
   display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 6px 8px 4px;
+  background: var(--strip);
+  border-bottom: 1px solid #111;
+}
+.plc-terminals + .plc-simulator,
+.plc-face + .plc-terminals {
+  border-top: 1px solid #111;
+  border-bottom: none;
+}
+.plc-terminal-group {
+  display: flex;
+  gap: 2px;
+  padding: 0 4px;
+  border-left: 1px solid #3a3f44;
+}
+.plc-screw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22px;
+  gap: 2px;
+}
+.plc-screw.named {
+  width: auto;
+  min-width: 22px;
+}
+.plc-screw i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9edf0, #8b939b 60%, #555c63);
+  position: relative;
+}
+.plc-screw i::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 6px;
+  height: 2px;
+  background: #4a5056;
+  transform: rotate(-35deg);
+}
+.plc-screw b {
+  font: 600 9px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #aeb6be;
+  white-space: nowrap;
+}
+
+/* The paper label strip under the output terminals. */
+.plc-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 3px 10px;
+  background: #e9e6da;
+  color: #2c2a24;
+  font-size: 10px;
+}
+.plc-labels b {
+  font: 600 10px ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* The front. */
+.plc-face {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 14px;
-  flex-wrap: wrap;
+  padding: 12px 12px;
 }
-.sim-brand {
+.plc-status {
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  gap: 6px;
 }
-.sim-brand strong {
-  letter-spacing: 1px;
-  color: #5fd4c4;
-}
-.sim-brand span {
-  font-size: 12px;
-  color: #b6c2cf;
-}
-.sim-status {
+.plc-status-led {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 11px;
+  align-items: center;
+  gap: 6px;
   font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.3px;
 }
-.sim-mode {
-  display: flex;
-  gap: 4px;
+.plc-status-led i {
+  width: 12px;
+  height: 7px;
+  border-radius: 1px;
+  background: #1d2023;
+  box-shadow: 0 0 0 1px #15171a inset;
 }
-.sim-mode-btn {
-  font-weight: 700;
-  font-size: 12px;
-  padding: 3px 12px;
+.plc-status-led.sf.on i {
+  background: #ff4040;
+  box-shadow: 0 0 8px #ff4040;
 }
-.sim-mode-btn.run.active {
-  background: #1a7f37;
-  border-color: #1a7f37;
-  color: #fff;
+.plc-status-led.run.on i {
+  background: #3ee06d;
+  box-shadow: 0 0 8px #3ee06d;
 }
-.sim-mode-btn.stop.active {
-  background: #9a6700;
-  border-color: #9a6700;
-  color: #fff;
+.plc-status-led.stop.on i {
+  background: #ffb020;
+  box-shadow: 0 0 8px #ffb020;
 }
-.sim-model {
-  margin-left: auto;
-  font-size: 12px;
-  color: #b6c2cf;
-}
-.sim-group-title {
-  display: block;
-  font-size: 11px;
-  color: #b6c2cf;
-  margin-bottom: 4px;
-}
-.sim-bits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.sim-switch,
-.sim-output {
-  width: 46px;
-  min-height: 66px;
+
+/* Behind the door: the mode switch and the programming port. */
+.plc-door {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: #26292c;
+  box-shadow: 0 0 0 1px #1a1c1e inset, 0 1px 0 #4b5056;
+}
+.plc-mode {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 14px;
+  grid-template-rows: repeat(3, 18px);
+  column-gap: 6px;
+}
+.plc-mode-pos {
+  grid-column: 1;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: #9aa3ac;
+  font: 700 10px system-ui, sans-serif;
+  text-align: right;
+  cursor: pointer;
+  min-height: 0;
+}
+.plc-mode-pos.active {
+  color: #fff;
+}
+.plc-mode-pos:hover:not(:disabled) {
+  color: #8fe3d6;
+}
+.plc-mode-pos:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.plc-mode::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / 4;
+  border-radius: 7px;
+  background: #121416;
+}
+.plc-mode-lever {
+  position: absolute;
+  right: 1px;
+  width: 12px;
+  height: 14px;
+  border-radius: 3px;
+  background: linear-gradient(#d0d5da, #8b9299);
+  transition: top 0.12s;
+  pointer-events: none;
+}
+.plc-mode-lever.at-run {
+  top: 2px;
+}
+.plc-mode-lever.at-term {
+  top: 20px;
+}
+.plc-mode-lever.at-stop {
+  top: 38px;
+}
+.plc-port {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: #151719;
+  color: #7e8790;
+  font: 600 9px ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* One LED per I/O point, a row per byte. */
+.plc-ios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plc-io {
+  display: flex;
+  flex-direction: column;
   gap: 3px;
-  padding: 4px 2px;
-  border-radius: 4px;
-  background: #1f252c;
-  border: 1px solid #4a5562;
-  color: #e6edf3;
+}
+.plc-io-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.plc-io-byte {
+  width: 24px;
+  font: 600 10px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #aeb6be;
+}
+.plc-io-led {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 14px;
+  gap: 1px;
+}
+.plc-io-bit {
+  font: 600 9px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #8f989f;
+}
+.sim-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #1b1e21;
+  box-shadow: 0 0 0 1px #121416 inset;
+}
+.plc-io-led.on .sim-led {
+  background: #3ee06d;
+  box-shadow: 0 0 7px #3ee06d;
+}
+.plc-io-led.forced .sim-led {
+  outline: 1px solid #f0b429;
+  outline-offset: 1px;
+}
+
+.plc-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+.plc-brand strong {
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #6fd8c9;
+}
+.plc-family {
+  font-weight: 700;
+  font-size: 12px;
+}
+.plc-model {
   font-size: 11px;
+  color: #aeb6be;
+}
+
+/* The input simulator: one switch per input, plugged into the input terminals. */
+.plc-simulator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #c9cdd1, #b3b8bd);
+  color: #22262a;
 }
 .sim-switch {
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 1px 3px;
+  border-radius: 3px;
+  border: 1px solid #8e959c;
+  background: #e3e6e9;
+  color: #22262a;
+  font-size: 10px;
   cursor: pointer;
+}
+.sim-switch:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 .sim-switch:disabled {
   cursor: default;
-  opacity: 0.6;
+  opacity: 0.55;
 }
-.sim-switch:hover:not(:disabled) {
-  border-color: #5fd4c4;
-}
-.sim-led {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #3a434e;
-  border: 1px solid #5b6672;
-}
-.sim-switch.on .sim-led,
-.sim-output.on .sim-led {
-  background: #3fd16b;
-  box-shadow: 0 0 8px #3fd16b;
-  border-color: #3fd16b;
+.sim-switch.forced {
+  border-color: #f0b429;
+  box-shadow: 0 0 0 1px #f0b429;
 }
 .sim-lever {
   width: 12px;
-  height: 20px;
+  height: 22px;
   border-radius: 3px;
-  background: #6b7683;
+  background: #2e3236;
   position: relative;
 }
 .sim-lever::after {
   content: "";
   position: absolute;
-  left: 1px;
-  right: 1px;
+  left: 2px;
+  right: 2px;
   height: 9px;
-  bottom: 1px;
+  bottom: 2px;
   border-radius: 2px;
-  background: #d0d7de;
+  background: linear-gradient(#f2f4f5, #a9b0b6);
   transition: bottom 0.1s;
 }
 .sim-switch.on .sim-lever::after {
-  bottom: 10px;
-  background: #5fd4c4;
+  bottom: 11px;
+}
+.sim-switch.on .sim-lever {
+  background: #1f7a40;
 }
 .sim-label {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 600 10px ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .sim-symbol {
-  max-width: 44px;
+  max-width: 42px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #9fb3c8;
-  font-size: 10px;
+  color: #4a525a;
+  font-size: 9px;
+}
+
+/* Analog expansion module. */
+.plc-module {
+  min-width: 220px;
+  padding: 10px;
+  gap: 8px;
+}
+.plc-module-head {
+  padding-bottom: 6px;
+  border-bottom: 1px solid #23272a;
 }
 .sim-analogs {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 .sim-analog {
   display: grid;
-  grid-template-columns: 110px 1fr 54px;
+  grid-template-columns: 1fr 48px;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
+  gap: 2px 6px;
+}
+.sim-analog .sim-label {
+  grid-column: 1 / 3;
+  color: var(--print);
+}
+.sim-analog .sim-symbol {
+  color: #aeb6be;
+}
+.sim-analog input {
+  width: 100%;
+  accent-color: #6fd8c9;
+}
+.sim-analog.aq input {
+  display: none;
+}
+.sim-analog:not(.aq) .plc-gauge {
+  display: none;
+}
+.plc-gauge {
+  height: 8px;
+  border-radius: 2px;
+  background: #1b1e21;
+  overflow: hidden;
+}
+.plc-gauge i {
+  display: block;
+  height: 100%;
+  background: #ffb020;
 }
 .sim-value {
   text-align: right;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 600 11px ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .sim-hint {
   margin: 0 10px 10px;
@@ -434,16 +653,14 @@ button.bool.on {
   color: var(--muted);
 }
 
-.sim-mode-btn {
-  background: #1f252c;
-  border-color: #4a5562;
-}
-
-@media (max-width: 480px) {
-  .sim-analog {
-    grid-template-columns: 80px 1fr 48px;
+@media (max-width: 560px) {
+  .plc-face {
+    grid-template-columns: auto 1fr;
   }
-  .sim-model {
-    margin-left: 0;
+  .plc-brand {
+    grid-column: 1 / 3;
+    align-items: flex-start;
+    text-align: left;
+    order: -1;
   }
 }

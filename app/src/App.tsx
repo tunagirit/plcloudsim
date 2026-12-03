@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ClientInfo, Panel, PanelChannel } from "./bridge";
+import type { ClientInfo, Panel } from "./bridge";
+import { Device } from "./Device";
 import { Engine, type Status, type TagInfo, type TagValue } from "./engine";
 import { type Lang, STRINGS, initialLang, saveLang } from "./i18n";
 
@@ -69,74 +70,10 @@ export function App() {
       console.warn(err);
     }
   };
-  const run = status.state === "RUN";
   const changeLang = (l: Lang) => {
     setLang(l);
     saveLang(l);
   };
-
-  const led = (cls: string, on: boolean, label: string) => (
-    <span className={`cpu-led ${cls}${on ? " on" : ""}`}>
-      <span className="cpu-led-dot" />
-      {label}
-    </span>
-  );
-
-  const bit = (c: PanelChannel) => {
-    const v = values[c.tag]?.value === true;
-    const f = forced.has(c.tag);
-    const title = `${c.label}${c.symbol ? ` – ${c.symbol}` : ""}${f ? ` (${s.forced})` : ""}`;
-    const usable = known.has(c.tag);
-    if (c.kind === "di")
-      return (
-        <button
-          key={c.tag}
-          className={`sim-switch${v ? " on" : ""}${f ? " forced" : ""}`}
-          title={title}
-          aria-label={title}
-          aria-pressed={v}
-          disabled={!usable}
-          onClick={() => write(c.tag, { type: "BOOL", value: !v })}
-        >
-          <span className="sim-led" />
-          <span className="sim-lever" />
-          <span className="sim-label">{c.label}</span>
-          <span className="sim-symbol">{c.symbol ?? ""}</span>
-        </button>
-      );
-    return (
-      <span key={c.tag} className={`sim-output${v ? " on" : ""}${f ? " forced" : ""}`} title={title}>
-        <span className="sim-led" />
-        <span className="sim-label">{c.label}</span>
-        <span className="sim-symbol">{c.symbol ?? ""}</span>
-      </span>
-    );
-  };
-
-  const analog = (c: PanelChannel) => {
-    const raw = values[c.tag]?.value;
-    const v = typeof raw === "number" ? raw : 0;
-    return (
-      <label key={c.tag} className="sim-analog" title={`${c.label}${c.symbol ? ` – ${c.symbol}` : ""}`}>
-        <span className="sim-label">
-          {c.label}
-          {c.symbol && <span className="sim-symbol"> {c.symbol}</span>}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={panel?.analogMax ?? 32000}
-          value={v}
-          disabled={!known.has(c.tag) || c.kind === "aq"}
-          aria-label={c.label}
-          onChange={(e) => write(c.tag, { type: "INT", value: Number(e.target.value) })}
-        />
-        <span className="sim-value">{v}</span>
-      </label>
-    );
-  };
-
-  const channels = (kind: PanelChannel["kind"][]) => panel?.channels.filter((c) => kind.includes(c.kind)) ?? [];
 
   return (
     <div className="app">
@@ -163,48 +100,24 @@ export function App() {
         <p className="message">{s.loading}</p>
       ) : (
         <main>
-          <section className="sim-cpu" aria-label={panel?.title ?? "CPU"}>
-            <div className="sim-row sim-top">
-              <div className="sim-brand">
-                <strong>PLCloudSim</strong>
-                <span>{panel?.family ?? s.subtitle}</span>
-              </div>
-              <div className="sim-status">
-                {led("sf", status.state === "FAULT", "SF")}
-                {led("run", run, "RUN")}
-                {led("stop", !run, "STOP")}
-              </div>
-              <div className="sim-mode" role="group" aria-label={s.mode}>
-                <button className={`sim-mode-btn run${run ? " active" : ""}`} disabled={!loaded || run} onClick={() => engine.current?.start()}>
-                  RUN
-                </button>
-                <button className={`sim-mode-btn stop${!run ? " active" : ""}`} disabled={!run} onClick={() => engine.current?.stop()}>
-                  STOP
-                </button>
-              </div>
-              <span className="sim-model">{panel?.title ?? ""}</span>
-            </div>
-            {panel ? (
-              <>
-                <div className="sim-group">
-                  <span className="sim-group-title">{s.digitalOutputs} (Q)</span>
-                  <div className="sim-bits">{channels(["dq"]).map(bit)}</div>
-                </div>
-                <div className="sim-group">
-                  <span className="sim-group-title">{s.digitalInputs} (I)</span>
-                  <div className="sim-bits">{channels(["di"]).map(bit)}</div>
-                </div>
-                {channels(["ai", "aq"]).length > 0 && (
-                  <div className="sim-group">
-                    <span className="sim-group-title">{s.analog}</span>
-                    <div className="sim-analogs">{channels(["ai", "aq"]).map(analog)}</div>
-                  </div>
-                )}
-              </>
-            ) : loaded ? (
+          {panel ? (
+            <Device
+              s={s}
+              panel={panel}
+              status={status}
+              values={values}
+              forced={forced}
+              known={known}
+              loaded={loaded}
+              write={write}
+              start={() => engine.current?.start()}
+              stop={() => engine.current?.stop()}
+            />
+          ) : loaded ? (
+            <section className="sim-cpu plain">
               <TagList s={s} tags={tags} values={values} write={write} />
-            ) : null}
-          </section>
+            </section>
+          ) : null}
 
           {!loaded ? (
             <div className="message">

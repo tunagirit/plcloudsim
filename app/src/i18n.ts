@@ -20,6 +20,14 @@ const en = {
   mode: "Operating mode",
   forced: "forced",
   language: "Language",
+  state: "Operating state",
+  modeHint: {
+    RUN: "RUN: the program runs",
+    TERM: "TERM: the programming software chooses RUN or STOP",
+    STOP: "STOP: the program stops",
+  },
+  port: "Programming port (connected through the window bridge)",
+  analogModule: "Analog module",
 };
 
 export type Strings = typeof en;
@@ -44,6 +52,14 @@ const tr: Strings = {
   mode: "Çalışma modu",
   forced: "zorlanmış",
   language: "Dil",
+  state: "Çalışma durumu",
+  modeHint: {
+    RUN: "RUN: program çalışır",
+    TERM: "TERM: RUN veya STOP'u programlama yazılımı seçer",
+    STOP: "STOP: program durur",
+  },
+  port: "Programlama portu (pencere köprüsüyle bağlı)",
+  analogModule: "Analog modül",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, tr };
