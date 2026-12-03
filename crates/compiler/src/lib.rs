@@ -44,6 +44,15 @@ pub use runtime::StProgram;
 /// SR, RS), written in Structured Text and compiled with every program.
 pub const STDLIB: &str = include_str!("stdlib.st");
 
+/// Parses Structured Text without type checking, e.g. to read the
+/// interfaces of the units in a file. Syntax errors are skipped: the result
+/// holds everything that could be parsed.
+pub fn parse(source: &str) -> ast::SourceFile {
+    let mut diagnostics = diagnostic::Diagnostics::default();
+    let tokens = lexer::lex(source, &mut diagnostics);
+    parser::parse(&tokens, &mut diagnostics)
+}
+
 /// Compiles Structured Text source code.
 ///
 /// Returns every problem found, sorted by position, if the program is invalid.

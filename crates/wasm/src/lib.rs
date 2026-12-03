@@ -243,6 +243,80 @@ pub fn check(source: &str) -> String {
     serde_json::Value::Array(diagnostics).to_string()
 }
 
+/// Lists the units, types and global variables declared in Structured Text,
+/// without type checking, so an editor can show the interface of a block.
+/// Parts with syntax errors are left out. Returns JSON:
+///
+/// ```json
+/// { "units": [{ "kind": "function_block", "name": "Motor", "returnType": null,
+///               "from": 15, "to": 20,
+///               "variables": [{ "name": "Start", "type": "BOOL", "section": "input" }] }],
+///   "types": ["Color"],
+///   "globals": [{ "name": "Speed", "type": "INT", "section": "global" }] }
+/// ```
+///
+/// `kind` is `program`, `function` or `function_block`; `section` is `var`,
+/// `input`, `output`, `in_out`, `temp` or `global`; types are written as in
+/// the source. `from`/`to` (UTF-16) is the unit's name.
+#[wasm_bindgen]
+pub fn outline(source: &str) -> String {
+    use plcloudsim_compiler::ast::{Item, PouKind, TypeSpec, VarBlock, VarSection};
+    let text = |spec: &TypeSpec| {
+        let span = spec.span();
+        source
+            .get(span.start..span.end)
+            .unwrap_or_default()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let variables = |blocks: &[VarBlock]| {
+        let mut out = Vec::new();
+        for block in blocks {
+            let section = match block.section {
+                VarSection::Var => "var",
+                VarSection::Input => "input",
+                VarSection::Output => "output",
+                VarSection::InOut => "in_out",
+                VarSection::Temp => "temp",
+                VarSection::Global => "global",
+            };
+            for decl in &block.decls {
+                out.push(serde_json::json!({
+                    "name": decl.name.name,
+                    "type": text(&decl.ty),
+                    "section": section,
+                    "constant": block.constant,
+                }));
+            }
+        }
+        out
+    };
+    let (mut units, mut types, mut globals) = (Vec::new(), Vec::new(), Vec::new());
+    for item in plcloudsim_compiler::parse(source).items {
+        match item {
+            Item::Pou(pou) => {
+                let (kind, ret) = match &pou.kind {
+                    PouKind::Program => ("program", None),
+                    PouKind::Function { ret } => ("function", ret.as_ref().map(text)),
+                    PouKind::FunctionBlock => ("function_block", None),
+                };
+                units.push(serde_json::json!({
+                    "kind": kind,
+                    "name": pou.name.name,
+                    "returnType": ret,
+                    "from": utf16_offset(source, pou.name.span.start),
+                    "to": utf16_offset(source, pou.name.span.end),
+                    "variables": variables(&pou.blocks),
+                }));
+            }
+            Item::Types(decls) => types.extend(decls.into_iter().map(|t| t.name.name)),
+            Item::Globals(block) => globals.extend(variables(std::slice::from_ref(&block))),
+        }
+    }
+    serde_json::json!({ "units": units, "types": types, "globals": globals }).to_string()
+}
+
 /// The PLCloudSim protocol (JSON-RPC 2.0) in the browser: same messages as
 /// the WebSocket server, without a network connection.
 #[wasm_bindgen]
@@ -388,6 +462,36 @@ mod tests {
             p.handle(r#"{"jsonrpc":"2.0","method":"plc.stop"}"#)
                 .is_none()
         );
+    }
+
+    #[test]
+    fn outline_lists_interfaces() {
+        let src = "TYPE Color : (Red, Green); END_TYPE
+            VAR_GLOBAL Speed : INT; END_VAR
+            FUNCTION_BLOCK Motor
+            VAR_INPUT Start, Stop : BOOL; END_VAR
+            VAR_OUTPUT Running : BOOL; END_VAR
+            VAR Buf : ARRAY [1..3]  OF INT; END_VAR
+            Running := (Start OR Running) AND NOT Stop;
+            END_FUNCTION_BLOCK
+            FUNCTION Scale : REAL VAR_INPUT X : INT; END_VAR Scale := X; END_FUNCTION
+            PROGRAM Main VAR M1 : Motor; END_VAR M1(Start := TRUE); END_PROGRAM";
+        let out: serde_json::Value = serde_json::from_str(&outline(src)).unwrap();
+        assert_eq!(out["types"], serde_json::json!(["Color"]));
+        assert_eq!(out["globals"][0]["name"], "Speed");
+        let motor = &out["units"][0];
+        assert_eq!(motor["kind"], "function_block");
+        assert_eq!(motor["variables"][1]["name"], "Stop");
+        assert_eq!(motor["variables"][1]["section"], "input");
+        assert_eq!(motor["variables"][3]["type"], "ARRAY [1..3] OF INT");
+        assert_eq!(out["units"][1]["returnType"], "REAL");
+        assert_eq!(out["units"][2]["kind"], "program");
+        // Broken parts are left out, the rest is still listed.
+        let out: serde_json::Value = serde_json::from_str(&outline(
+            "FUNCTION_BLOCK A VAR_INPUT X : BOOL; END_VAR X := ; END_FUNCTION_BLOCK",
+        ))
+        .unwrap();
+        assert_eq!(out["units"][0]["variables"][0]["name"], "X");
     }
 
     #[test]
