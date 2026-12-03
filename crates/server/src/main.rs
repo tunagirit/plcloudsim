@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
 use plcloudsim_compiler::StProgram;
-use plcloudsim_core::{Plc, Value};
+use plcloudsim_core::{Plc, PlcState, Value};
 
 /// Scan cycle time.
 const CYCLE: Duration = Duration::from_millis(10);
@@ -52,9 +52,9 @@ fn main() -> ExitCode {
         }
     };
     println!(
-        "✅ Compiled {path}: PROGRAM {} with {} variables",
+        "✅ Compiled {path}: PROGRAM {} with {} tags",
         program.program().name,
-        program.program().vars.len()
+        program.program().tags.len()
     );
 
     run(program);
@@ -70,24 +70,30 @@ fn run(program: StProgram) {
     let mut previous = plc.tags().clone();
     let mut last = Instant::now();
 
-    while plc.uptime() < RUN_TIME {
+    while plc.uptime() < RUN_TIME && plc.state() == PlcState::Run {
         thread::sleep(CYCLE);
         let now = Instant::now();
         plc.scan(now - last);
         last = now;
 
         for (name, value) in plc.tags().iter() {
-            if matches!(value, Value::Bool(_)) && previous.get(name) != Some(value) {
+            // Only top-level BOOLs, to keep the output short.
+            let top_level = !name.contains(['.', '[']);
+            if top_level && matches!(value, Value::Bool(_)) && previous.get(name) != Some(value) {
                 println!("   t={:>5} ms  {name} = {value}", plc.uptime().as_millis());
             }
         }
         previous = plc.tags().clone();
     }
 
-    plc.stop();
-    println!("⏹️  STOP after {} scans", plc.scan_count());
+    if let Some(fault) = plc.fault() {
+        println!("💥 FAULT after {} scans: {fault}", plc.scan_count());
+    } else {
+        plc.stop();
+        println!("⏹️  STOP after {} scans", plc.scan_count());
+    }
     println!("📋 Tags:");
     for (name, value) in plc.tags().iter() {
-        println!("   {name:<12} {:<5} {value}", value.type_name());
+        println!("   {name:<16} {:<6} {value}", value.type_name());
     }
 }

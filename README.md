@@ -52,11 +52,14 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 
 - [x] 🏗️ Rust workspace & project structure
 - [x] 📡 PLCloud ↔ PLCloudSim [protocol specification](docs/protocol.md) (draft)
-- [x] 📝 [Structured Text](docs/structured-text.md) compiler: variables, IF/ELSIF/ELSE, expressions, type checking
-- [ ] 🔁 CASE, FOR, WHILE, REPEAT
-- [ ] 🧱 Functions and function blocks
-- [ ] 🧠 More data types: WORD, TIME, STRING, arrays, structures
-- [ ] ⏱️ Standard library: timers, counters, edge detection
+- [x] 📝 [Structured Text](docs/structured-text.md) compiler with type checking and precise error messages
+- [x] 🔁 CASE, FOR, WHILE, REPEAT, EXIT, CONTINUE, RETURN
+- [x] 🧱 FUNCTION, FUNCTION_BLOCK, instances, global variables, constants, RETAIN
+- [x] 🧠 All elementary types (BYTE…LWORD, SINT…ULINT, LREAL, TIME, STRING), arrays, STRUCT, enumerations
+- [x] ⏱️ Standard library: TON, TOF, TP, CTU, CTD, CTUD, R_TRIG, F_TRIG, SR, RS, math, string and bit functions
+- [x] 🏭 Siemens SCL syntax: `#local`, `"quoted"` names, `REGION`, `BEGIN`
+- [x] 💥 FAULT state for run-time errors (array bounds, watchdog, endless recursion)
+- [ ] 🔗 VAR_IN_OUT, pointers/references, DATE / TIME_OF_DAY
 - [ ] 🔌 WebSocket server for PLCloud
 - [ ] 🌐 WebAssembly build for in-browser simulation
 - [ ] 🧪 Headless test runner
@@ -71,7 +74,7 @@ crates/
 └── wasm/     🌐 WebAssembly bindings for the browser
 ```
 
-Requires [Rust](https://rustup.rs/) 1.85 or newer.
+Requires [Rust](https://rustup.rs/) 1.88 or newer.
 
 ```bash
 # Run the native demo (a blinking lamp)
@@ -134,11 +137,14 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 
 - [x] 🏗️ Rust workspace ve proje yapısı
 - [x] 📡 PLCloud ↔ PLCloudSim [protokol tanımı](docs/protocol.md) (taslak)
-- [x] 📝 [Structured Text](docs/structured-text.md) derleyicisi: değişkenler, IF/ELSIF/ELSE, ifadeler, tip denetimi
-- [ ] 🔁 CASE, FOR, WHILE, REPEAT
-- [ ] 🧱 Fonksiyonlar ve fonksiyon blokları
-- [ ] 🧠 Daha fazla veri tipi: WORD, TIME, STRING, diziler, yapılar
-- [ ] ⏱️ Standart kütüphane: zamanlayıcılar, sayıcılar, kenar algılama
+- [x] 📝 Tip denetimli, net hata mesajları veren [Structured Text](docs/structured-text.md) derleyicisi
+- [x] 🔁 CASE, FOR, WHILE, REPEAT, EXIT, CONTINUE, RETURN
+- [x] 🧱 FUNCTION, FUNCTION_BLOCK, instance'lar, global değişkenler, sabitler, RETAIN
+- [x] 🧠 Tüm temel tipler (BYTE…LWORD, SINT…ULINT, LREAL, TIME, STRING), diziler, STRUCT, enum'lar
+- [x] ⏱️ Standart kütüphane: TON, TOF, TP, CTU, CTD, CTUD, R_TRIG, F_TRIG, SR, RS, matematik, metin ve bit fonksiyonları
+- [x] 🏭 Siemens SCL sözdizimi: `#yerel`, `"tırnaklı"` isimler, `REGION`, `BEGIN`
+- [x] 💥 Çalışma zamanı hataları için FAULT durumu (dizi sınırı, watchdog, sonsuz özyineleme)
+- [ ] 🔗 VAR_IN_OUT, pointer/referanslar, DATE / TIME_OF_DAY
 - [ ] 🔌 PLCloud için WebSocket sunucusu
 - [ ] 🌐 Tarayıcıda simülasyon için WebAssembly derlemesi
 - [ ] 🧪 Arayüzsüz test çalıştırıcı
@@ -153,7 +159,7 @@ crates/
 └── wasm/     🌐 Tarayıcı için WebAssembly bağlantıları
 ```
 
-[Rust](https://rustup.rs/) 1.85 veya üstü gerekir.
+[Rust](https://rustup.rs/) 1.88 veya üstü gerekir.
 
 ```bash
 # Yerel demoyu çalıştır (yanıp sönen lamba)

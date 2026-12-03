@@ -15,4 +15,4 @@ mod value;
 
 pub use plc::{Plc, PlcState, Program, ScanContext};
 pub use tags::TagTable;
-pub use value::Value;
+pub use value::{Value, format_duration};

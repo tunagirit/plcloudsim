@@ -9,6 +9,9 @@ pub enum PlcState {
     Stop,
     /// Program executes on every scan.
     Run,
+    /// The program hit a runtime error (see [`Plc::fault`]) and stopped.
+    /// Calling [`Plc::start`] clears the fault and restarts.
+    Fault,
 }
 
 /// Data a program can access during one scan.
@@ -22,15 +25,15 @@ pub struct ScanContext<'a> {
 }
 
 /// A program the PLC executes cyclically (comparable to a cyclic task).
-///
-/// Later this will be produced by the IEC 61131-3 compiler; for now it can
-/// be implemented directly in Rust.
 pub trait Program {
-    /// Called once when the PLC goes from STOP to RUN (startup task).
+    /// Called when the PLC goes from STOP to RUN (startup task).
     fn startup(&mut self, _ctx: &mut ScanContext<'_>) {}
 
     /// Called on every scan while the PLC is in RUN (cyclic task).
-    fn scan(&mut self, ctx: &mut ScanContext<'_>);
+    ///
+    /// Returning an error (e.g. an array index out of bounds) puts the PLC
+    /// into [`PlcState::Fault`], like a real CPU going to STOP.
+    fn scan(&mut self, ctx: &mut ScanContext<'_>) -> Result<(), String>;
 }
 
 /// The virtual PLC.
@@ -40,6 +43,7 @@ pub struct Plc {
     program: Option<Box<dyn Program>>,
     scan_count: u64,
     uptime: Duration,
+    fault: Option<String>,
 }
 
 impl Default for Plc {
@@ -57,21 +61,27 @@ impl Plc {
             program: None,
             scan_count: 0,
             uptime: Duration::ZERO,
+            fault: None,
         }
     }
 
-    /// Loads a program. The PLC is put into STOP first, like a real download.
+    /// Loads a program. The PLC is put into STOP first, like a real download,
+    /// and the tag table is cleared.
     pub fn load_program(&mut self, program: Box<dyn Program>) {
         self.stop();
+        self.fault = None;
+        self.tags = TagTable::new();
         self.program = Some(program);
     }
 
     /// Switches to RUN and executes the startup routine once.
+    /// Clears a previous fault.
     pub fn start(&mut self) {
         if self.state == PlcState::Run {
             return;
         }
         self.state = PlcState::Run;
+        self.fault = None;
         self.scan_count = 0;
         self.uptime = Duration::ZERO;
 
@@ -93,7 +103,7 @@ impl Plc {
     /// Runs one scan cycle. `delta` is the time since the previous scan,
     /// supplied by the host (native timer or browser animation frame).
     ///
-    /// Does nothing in STOP.
+    /// Does nothing unless the PLC is in RUN.
     pub fn scan(&mut self, delta: Duration) {
         if self.state != PlcState::Run {
             return;
@@ -107,13 +117,21 @@ impl Plc {
                 delta,
                 uptime: self.uptime,
             };
-            program.scan(&mut ctx);
+            if let Err(message) = program.scan(&mut ctx) {
+                self.state = PlcState::Fault;
+                self.fault = Some(message);
+            }
         }
     }
 
     /// Current operating state.
     pub fn state(&self) -> PlcState {
         self.state
+    }
+
+    /// The runtime error that caused [`PlcState::Fault`], if any.
+    pub fn fault(&self) -> Option<&str> {
+        self.fault.as_deref()
     }
 
     /// Number of scans since the last STOP → RUN transition.
@@ -151,17 +169,31 @@ mod tests {
             ctx.tags.set("Counter", Value::DInt(0));
         }
 
-        fn scan(&mut self, ctx: &mut ScanContext<'_>) {
+        fn scan(&mut self, ctx: &mut ScanContext<'_>) -> Result<(), String> {
             let lamp = ctx
                 .tags
                 .get("Lamp")
-                .and_then(|v| v.as_bool())
+                .and_then(Value::as_bool)
                 .unwrap_or(false);
             ctx.tags.set("Lamp", Value::Bool(!lamp));
 
             if let Some(Value::DInt(n)) = ctx.tags.get("Counter") {
+                let n = *n;
                 ctx.tags.set("Counter", Value::DInt(n + 1));
             }
+            Ok(())
+        }
+    }
+
+    /// Fails on the third scan.
+    struct FailsLater;
+
+    impl Program for FailsLater {
+        fn scan(&mut self, ctx: &mut ScanContext<'_>) -> Result<(), String> {
+            if ctx.uptime >= Duration::from_millis(30) {
+                return Err("boom".into());
+            }
+            Ok(())
         }
     }
 
@@ -184,7 +216,7 @@ mod tests {
         plc.load_program(Box::new(Toggle));
         plc.start();
 
-        assert_eq!(plc.tags().get("Lamp"), Some(Value::Bool(false)));
+        assert_eq!(plc.tags().get("Lamp"), Some(&Value::Bool(false)));
 
         plc.scan(MS10);
         plc.scan(MS10);
@@ -192,8 +224,8 @@ mod tests {
 
         assert_eq!(plc.scan_count(), 3);
         assert_eq!(plc.uptime(), Duration::from_millis(30));
-        assert_eq!(plc.tags().get("Lamp"), Some(Value::Bool(true)));
-        assert_eq!(plc.tags().get("Counter"), Some(Value::DInt(3)));
+        assert_eq!(plc.tags().get("Lamp"), Some(&Value::Bool(true)));
+        assert_eq!(plc.tags().get("Counter"), Some(&Value::DInt(3)));
     }
 
     #[test]
@@ -213,6 +245,24 @@ mod tests {
         plc.scan(MS10);
         plc.stop();
 
-        assert_eq!(plc.tags().get("Counter"), Some(Value::DInt(1)));
+        assert_eq!(plc.tags().get("Counter"), Some(&Value::DInt(1)));
+    }
+
+    #[test]
+    fn runtime_error_faults_the_plc_and_start_clears_it() {
+        let mut plc = Plc::new();
+        plc.load_program(Box::new(FailsLater));
+        plc.start();
+        for _ in 0..5 {
+            plc.scan(MS10);
+        }
+
+        assert_eq!(plc.state(), PlcState::Fault);
+        assert_eq!(plc.fault(), Some("boom"));
+        assert_eq!(plc.scan_count(), 3, "no scans after the fault");
+
+        plc.start();
+        assert_eq!(plc.state(), PlcState::Run);
+        assert_eq!(plc.fault(), None);
     }
 }

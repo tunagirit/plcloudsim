@@ -96,16 +96,94 @@ impl Simulator {
         self.plc.tags().get(name).and_then(|v| v.as_bool())
     }
 
-    /// Reads an INT, DINT or REAL tag as a number.
-    /// Returns `undefined` if it is missing or a BOOL.
+    /// `"RUN"`, `"STOP"` or `"FAULT"`.
+    #[wasm_bindgen(getter)]
+    pub fn state(&self) -> String {
+        match self.plc.state() {
+            PlcState::Run => "RUN",
+            PlcState::Stop => "STOP",
+            PlcState::Fault => "FAULT",
+        }
+        .to_string()
+    }
+
+    /// The run-time error that stopped the PLC, if it is in FAULT.
+    #[wasm_bindgen(getter)]
+    pub fn fault(&self) -> Option<String> {
+        self.plc.fault().map(str::to_string)
+    }
+
+    /// Reads a numeric tag (integers, bit strings, REAL/LREAL, TIME in
+    /// milliseconds) as a number. Returns `undefined` if it is missing or a
+    /// BOOL or STRING. 64-bit values above 2^53 lose precision; use
+    /// `getText` for those.
     #[wasm_bindgen(js_name = getNumber)]
     pub fn get_number(&self, name: &str) -> Option<f64> {
-        match self.plc.tags().get(name)? {
-            Value::Int(v) => Some(v.into()),
-            Value::DInt(v) => Some(v.into()),
-            Value::Real(v) => Some(v.into()),
-            Value::Bool(_) => None,
+        Some(match *self.plc.tags().get(name)? {
+            Value::SInt(v) => v.into(),
+            Value::Int(v) => v.into(),
+            Value::DInt(v) => v.into(),
+            Value::LInt(v) => v as f64,
+            Value::USInt(v) | Value::Byte(v) => v.into(),
+            Value::UInt(v) | Value::Word(v) => v.into(),
+            Value::UDInt(v) | Value::DWord(v) => v.into(),
+            Value::ULInt(v) | Value::LWord(v) => v as f64,
+            Value::Real(v) => v.into(),
+            Value::LReal(v) => v,
+            Value::Time(ms) => ms as f64,
+            Value::Bool(_) | Value::String(_) => return None,
+        })
+    }
+
+    /// Reads any tag as text in IEC notation (`TRUE`, `42`, `16#00FF`,
+    /// `T#1s500ms`, ...). Returns `undefined` if it is missing.
+    #[wasm_bindgen(js_name = getText)]
+    pub fn get_text(&self, name: &str) -> Option<String> {
+        self.plc.tags().get(name).map(ToString::to_string)
+    }
+
+    /// Writes a numeric tag, keeping its type (the value is rounded and
+    /// saturated for integer tags). Returns `false` if the tag is missing or
+    /// not numeric.
+    #[wasm_bindgen(js_name = setNumber)]
+    pub fn set_number(&mut self, name: &str, value: f64) -> bool {
+        let Some(old) = self.plc.tags().get(name) else {
+            return false;
+        };
+        let r = value.round_ties_even();
+        let new = match old {
+            // `as` saturates float → integer conversions.
+            Value::SInt(_) => Value::SInt(r as i8),
+            Value::Int(_) => Value::Int(r as i16),
+            Value::DInt(_) => Value::DInt(r as i32),
+            Value::LInt(_) => Value::LInt(r as i64),
+            Value::USInt(_) => Value::USInt(r as u8),
+            Value::UInt(_) => Value::UInt(r as u16),
+            Value::UDInt(_) => Value::UDInt(r as u32),
+            Value::ULInt(_) => Value::ULInt(r as u64),
+            Value::Byte(_) => Value::Byte(r as u8),
+            Value::Word(_) => Value::Word(r as u16),
+            Value::DWord(_) => Value::DWord(r as u32),
+            Value::LWord(_) => Value::LWord(r as u64),
+            Value::Real(_) => Value::Real(value as f32),
+            Value::LReal(_) => Value::LReal(value),
+            Value::Time(_) => Value::Time(r as i64),
+            Value::Bool(_) | Value::String(_) => return false,
+        };
+        self.plc.tags_mut().set(name, new);
+        true
+    }
+
+    /// Writes a STRING tag. Returns `false` if the tag is missing or not a STRING.
+    #[wasm_bindgen(js_name = setText)]
+    pub fn set_text(&mut self, name: &str, value: &str) -> bool {
+        if !matches!(self.plc.tags().get(name), Some(Value::String(_))) {
+            return false;
         }
+        self.plc
+            .tags_mut()
+            .set(name, Value::String(value.to_string()));
+        true
     }
 
     /// Writes a BOOL tag (e.g. to simulate an input).
@@ -148,6 +226,24 @@ mod tests {
         sim.scan(10.0);
         assert_eq!(sim.get_number("N"), Some(3.0));
         assert_eq!(sim.get_bool("Lamp"), Some(true));
+        assert_eq!(sim.get_text("N").as_deref(), Some("3"));
+        assert!(sim.set_number("N", 10.0));
+        sim.scan(10.0);
+        assert_eq!(sim.get_number("N"), Some(11.0));
+    }
+
+    #[test]
+    fn runtime_errors_fault_the_plc() {
+        let mut sim = Simulator::new();
+        sim.load_st(
+            "PROGRAM Main VAR A : ARRAY[1..3] OF INT; I : INT := 5; END_VAR \
+             A[I] := 1; END_PROGRAM",
+        )
+        .expect("valid program");
+        sim.start();
+        sim.scan(10.0);
+        assert_eq!(sim.state(), "FAULT");
+        assert!(sim.fault().expect("fault").contains("out of bounds"));
     }
 
     #[test]

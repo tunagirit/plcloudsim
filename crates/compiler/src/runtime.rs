@@ -1,16 +1,18 @@
 use plcloudsim_core::{Program, ScanContext, Value};
 
 use crate::Diagnostic;
-use crate::exec;
-use crate::ir::{CompiledProgram, Type};
+use crate::exec::Machine;
+use crate::ir::CompiledProgram;
 
 /// A compiled Structured Text program that runs on a [`plcloudsim_core::Plc`].
 ///
-/// Every declared variable is exposed as a tag with the same name, so it can
-/// be monitored, written and (later) forced from outside.
+/// Every elementary variable (including array elements, structure fields and
+/// the inputs/outputs of function block instances) is exposed as a tag, e.g.
+/// `Lamp`, `Buffer[3]`, `Motor.Speed` or `Timer1.ET`.
 pub struct StProgram {
     program: CompiledProgram,
-    slots: Vec<Value>,
+    mem: Vec<Value>,
+    initialized: bool,
 }
 
 impl StProgram {
@@ -20,38 +22,60 @@ impl StProgram {
     }
 
     pub fn new(program: CompiledProgram) -> Self {
-        let slots = program.vars.iter().map(|v| v.init).collect();
-        Self { program, slots }
+        let mem = program.image.clone();
+        Self {
+            program,
+            mem,
+            initialized: false,
+        }
     }
 
     pub fn program(&self) -> &CompiledProgram {
         &self.program
     }
+
+    fn write_tags(&self, ctx: &mut ScanContext<'_>) {
+        for tag in &self.program.tags {
+            let value = &self.mem[tag.slot];
+            if !ctx.tags.update(&tag.name, value.clone()) {
+                ctx.tags.set(tag.name.clone(), value.clone());
+            }
+        }
+    }
 }
 
 impl Program for StProgram {
-    /// Initializes all variables with their declared initial values.
+    /// Initializes the variables. `RETAIN` variables keep their values when
+    /// the PLC is restarted after the first start.
     fn startup(&mut self, ctx: &mut ScanContext<'_>) {
-        for (slot, var) in self.slots.iter_mut().zip(&self.program.vars) {
-            *slot = var.init;
-            ctx.tags.set(var.name.clone(), var.init);
+        if self.initialized {
+            for (slot, value) in self.program.image.iter().enumerate() {
+                if !self.program.retain[slot] {
+                    self.mem[slot] = value.clone();
+                }
+            }
+        } else {
+            self.mem = self.program.image.clone();
+            self.initialized = true;
         }
+        self.write_tags(ctx);
     }
 
-    fn scan(&mut self, ctx: &mut ScanContext<'_>) {
+    fn scan(&mut self, ctx: &mut ScanContext<'_>) -> Result<(), String> {
         // Pick up values written from outside since the last scan.
-        for (slot, var) in self.slots.iter_mut().zip(&self.program.vars) {
-            if let Some(value) = ctx.tags.get(&var.name).filter(|v| Type::of(v) == var.ty) {
-                *slot = value;
+        for tag in &self.program.tags {
+            if let Some(value) = ctx.tags.get(&tag.name)
+                && tag.elem.matches(value)
+                && *value != self.mem[tag.slot]
+            {
+                self.mem[tag.slot] = value.clone();
             }
         }
 
-        exec::run(&self.program.body, &mut self.slots);
-
-        for (slot, var) in self.slots.iter().zip(&self.program.vars) {
-            if !ctx.tags.update(&var.name, *slot) {
-                ctx.tags.set(var.name.clone(), *slot);
-            }
-        }
+        let now_ms = i64::try_from(ctx.uptime.as_millis()).unwrap_or(i64::MAX);
+        let result = Machine::new(&self.program, &mut self.mem, now_ms).run_program();
+        self.mem.truncate(self.program.static_size);
+        self.write_tags(ctx);
+        result
     }
 }

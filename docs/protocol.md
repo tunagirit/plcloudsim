@@ -80,28 +80,43 @@ Requests may be sent without waiting for earlier responses. The simulator proces
 Every tag value carries its IEC 61131-3 type, so the client never has to guess:
 
 ```json
-{ "type": "BOOL", "value": true }
-{ "type": "INT",  "value": -120 }
-{ "type": "DINT", "value": 100000 }
-{ "type": "REAL", "value": 3.14 }
+{ "type": "BOOL",   "value": true }
+{ "type": "INT",    "value": -120 }
+{ "type": "REAL",   "value": 3.14 }
+{ "type": "LINT",   "value": "9000000000" }
+{ "type": "TIME",   "value": 1500 }
+{ "type": "STRING", "value": "Hello" }
 ```
 
 | Type | JSON `value` | Range |
 |---|---|---|
 | `BOOL` | boolean | `true` / `false` |
-| `INT` | integer number | −32 768 … 32 767 |
-| `DINT` | integer number | −2 147 483 648 … 2 147 483 647 |
+| `SINT`, `INT`, `DINT` | integer number | 8, 16, 32 bit signed |
+| `USINT`, `UINT`, `UDINT` | integer number | 8, 16, 32 bit unsigned |
+| `BYTE`, `WORD`, `DWORD` | integer number | 8, 16, 32 bit |
+| `LINT`, `ULINT`, `LWORD` | decimal **string** | 64 bit (JSON numbers lose precision above 2⁵³) |
 | `REAL` | number | IEEE 754 single precision |
+| `LREAL` | number | IEEE 754 double precision |
+| `TIME` | integer number | milliseconds, may be negative |
+| `STRING` | string | up to the declared length (default 254 characters) |
 
-Planned: `BYTE`, `WORD`, `DWORD`, `LINT` (as a decimal **string**, because JSON numbers lose precision above 2⁵³), `TIME` (as milliseconds), `STRING`, arrays and structures.
+Enumerations are sent as `DINT` holding the value's number. Arrays, structures and function block instances are not sent as one value; each element is its own tag (see 3.2).
 
 ### 3.2 Tag names
 
-Tag names are case-sensitive strings such as `Motor_On`. Structured access (`Conveyor.Speed`, `Buffer[3]`) is reserved for later versions.
+Every elementary variable is a tag. Tag names are case-sensitive strings and use the declared spelling:
+
+| Variable | Tag names |
+|---|---|
+| `Motor_On : BOOL` | `Motor_On` |
+| `Buffer : ARRAY[1..3] OF INT` | `Buffer[1]`, `Buffer[2]`, `Buffer[3]` |
+| `Grid : ARRAY[1..2, 1..2] OF INT` | `Grid[1,1]`, `Grid[1,2]`, ... |
+| `Motor : MotorData` (a `STRUCT`) | `Motor.Speed`, `Motor.Running`, ... |
+| `T1 : TON` | `T1.IN`, `T1.PT`, `T1.Q`, `T1.ET`, and its internal variables |
 
 ### 3.3 PLC state
 
-`"STOP"` or `"RUN"`. A `"FAULT"` state is reserved for runtime errors in later versions.
+`"STOP"`, `"RUN"` or `"FAULT"`. The PLC goes to FAULT when the program hits a run-time error (array index out of bounds, a loop that runs more than 1 000 000 iterations in one scan, call depth above 256). `plc.getState` then also returns `"fault": "<message>"`. `plc.start` clears the fault and restarts the program.
 
 ---
 
@@ -271,7 +286,7 @@ Subscriptions end automatically when the connection closes.
 
 | Method | When | `params` |
 |---|---|---|
-| `plc.stateChanged` | The PLC goes to RUN or STOP, for any reason or from any client | `{ "state": "STOP" }` |
+| `plc.stateChanged` | The PLC goes to RUN, STOP or FAULT, for any reason or from any client | `{ "state": "FAULT", "fault": "array index 5 is out of bounds 0..4" }` |
 
 ---
 
@@ -326,7 +341,8 @@ PLCloudSim codes:
 - **Program:** `program.load` programı yükler (gerçek PLC'ye download gibi). PLC önce STOP'a alınır. Hatalar satır ve sütun bilgisiyle döner.
 - **Tag'ler:** `tags.list`, `tags.read`, `tags.write` (tek seferlik yazma, program sonra üzerine yazabilir), `tags.force` / `tags.unforce` (zorlama: kaldırılana kadar her taramada değer sabit kalır)
 - **Canlı izleme:** `monitor.subscribe` ile abone olunur. Simülatör belirtilen aralıkla sadece **değişen** değerleri `monitor.update` bildirimiyle gönderir.
-- **Değerler:** Her değer tipiyle birlikte gönderilir, örneğin `{ "type": "BOOL", "value": true }`.
+- **Değerler:** Her değer tipiyle birlikte gönderilir, örneğin `{ "type": "BOOL", "value": true }`. 64 bitlik tipler (`LINT`, `ULINT`, `LWORD`) hassasiyet kaybı olmasın diye metin olarak, `TIME` milisaniye olarak gönderilir. Diziler, yapılar ve FB instance'larının her elemanı ayrı bir tag'dir: `Buffer[3]`, `Motor.Speed`, `T1.ET`.
+- **PLC durumu:** `STOP`, `RUN` veya `FAULT`. Program çalışırken hata olursa (dizi sınırı aşımı, bir taramada 1 000 000'dan fazla döngü, çok derin çağrı) PLC `FAULT` durumuna geçer ve hata mesajı da gönderilir. `plc.start` hatayı temizler.
 - **Güvenlik:** Simülatör varsayılan olarak sadece kendi bilgisayardan (`127.0.0.1`) bağlantı kabul eder ve `Origin` başlığını kontrol eder. Böylece tarayıcıda açık başka bir site simülatöre bağlanamaz.
 - **Derleme:** PLCloudSim yapar. `program.load` şu an `"st"` (Structured Text kaynak kodu) formatını kabul eder.
 - **Açık sorular:** Çoklu istemci desteği, ikili (binary) kodlama ve adım adım tarama kontrolü henüz kararlaştırılmadı.

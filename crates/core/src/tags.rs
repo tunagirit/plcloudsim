@@ -6,7 +6,7 @@ use crate::Value;
 ///
 /// Uses a `BTreeMap` so iteration order is stable, which keeps monitoring
 /// output and test snapshots deterministic.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct TagTable {
     tags: BTreeMap<String, Value>,
 }
@@ -18,8 +18,8 @@ impl TagTable {
     }
 
     /// Returns the current value of a tag.
-    pub fn get(&self, name: &str) -> Option<Value> {
-        self.tags.get(name).copied()
+    pub fn get(&self, name: &str) -> Option<&Value> {
+        self.tags.get(name)
     }
 
     /// Sets a tag, creating it if it does not exist yet.
@@ -27,8 +27,8 @@ impl TagTable {
         self.tags.insert(name.into(), value);
     }
 
-    /// Changes an existing tag without allocating. Returns `false` if the
-    /// tag does not exist (nothing is changed then).
+    /// Changes an existing tag without allocating a new name. Returns
+    /// `false` if the tag does not exist (nothing is changed then).
     pub fn update(&mut self, name: &str, value: Value) -> bool {
         match self.tags.get_mut(name) {
             Some(slot) => {
@@ -50,8 +50,8 @@ impl TagTable {
     }
 
     /// Iterates over all tags in name order.
-    pub fn iter(&self) -> impl Iterator<Item = (&str, Value)> {
-        self.tags.iter().map(|(k, v)| (k.as_str(), *v))
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &Value)> {
+        self.tags.iter().map(|(k, v)| (k.as_str(), v))
     }
 }
 
@@ -65,7 +65,7 @@ mod tests {
         assert!(tags.is_empty());
 
         tags.set("Motor_On", Value::Bool(true));
-        assert_eq!(tags.get("Motor_On"), Some(Value::Bool(true)));
+        assert_eq!(tags.get("Motor_On"), Some(&Value::Bool(true)));
         assert_eq!(tags.get("Missing"), None);
         assert_eq!(tags.len(), 1);
     }
@@ -78,7 +78,7 @@ mod tests {
 
         tags.set("Speed", Value::Real(1.0));
         assert!(tags.update("Speed", Value::Real(2.0)));
-        assert_eq!(tags.get("Speed"), Some(Value::Real(2.0)));
+        assert_eq!(tags.get("Speed"), Some(&Value::Real(2.0)));
     }
 
     #[test]

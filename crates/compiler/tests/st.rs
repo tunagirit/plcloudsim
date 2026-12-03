@@ -30,6 +30,7 @@ fn errors(source: &str) -> Vec<String> {
 fn tag(plc: &Plc, name: &str) -> Value {
     plc.tags()
         .get(name)
+        .cloned()
         .unwrap_or_else(|| panic!("no tag '{name}'"))
 }
 
@@ -240,12 +241,12 @@ fn initial_values_must_be_constants() {
 
 #[test]
 fn unknown_type_and_duplicate_declaration() {
-    let src = "PROGRAM Main VAR A : WORD; B : INT; b : BOOL; END_VAR END_PROGRAM";
+    let src = "PROGRAM Main VAR A : FOO; B : INT; b : BOOL; END_VAR END_PROGRAM";
     assert_eq!(
         errors(src),
         [
-            "1:22: unknown type 'WORD'; supported types are BOOL, INT, DINT and REAL",
-            "1:37: 'b' is declared more than once",
+            "1:22: unknown type 'FOO'",
+            "1:36: 'b' is declared more than once",
         ]
     );
 }
@@ -271,8 +272,5 @@ END_PROGRAM";
 #[test]
 fn literal_out_of_range() {
     let src = "PROGRAM Main VAR D : DINT; END_VAR D := 3000000000; END_PROGRAM";
-    assert_eq!(
-        errors(src),
-        ["1:41: integer 3000000000 is out of range for DINT"]
-    );
+    assert_eq!(errors(src), ["1:41: 3000000000 is out of range for DINT"]);
 }
