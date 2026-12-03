@@ -2,10 +2,12 @@ name: Release
 
 # Builds the `plcloudsim` server for Windows, macOS and Linux and attaches
 # the archives to a GitHub release. Start it by pushing a tag such as v0.1.0,
-# or by hand from the Actions tab.
+# or by pushing to the `release` branch (the release is named after the
+# workspace version in Cargo.toml).
 on:
   push:
     tags: ["v*"]
+    branches: [release]
   workflow_dispatch:
 
 permissions:
@@ -76,16 +78,25 @@ jobs:
   release:
     name: GitHub release
     needs: build
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"
+          else tag="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          name: PLCloudSim ${{ github.ref_name }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: PLCloudSim ${{ steps.version.outputs.tag }}
           files: dist/*
           body: |
             The PLCloudSim server: run `plcloudsim serve` and connect PLCloud to it (*Simulator → PLCloudSim on this computer*).
