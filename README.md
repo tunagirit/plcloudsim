@@ -50,13 +50,36 @@ PLCloudSim is an open-source **virtual PLC** that executes IEC 61131-3 programs 
 
 ### 🗺️ Roadmap
 
-- [ ] 🏗️ Rust workspace & project structure
+- [x] 🏗️ Rust workspace & project structure
 - [ ] 📡 PLCloud ↔ PLCloudSim protocol specification
 - [ ] 🧠 Runtime core: memory model, data types, scan cycle
 - [ ] ⏱️ Standard library: timers, counters, edge detection
 - [ ] 🔌 WebSocket server for PLCloud
 - [ ] 🌐 WebAssembly build for in-browser simulation
 - [ ] 🧪 Headless test runner
+
+### 🚀 Getting Started
+
+```
+crates/
+├── core/     🧠 Runtime core, platform independent
+├── server/   🖥️ Native app for Windows, macOS and Linux
+└── wasm/     🌐 WebAssembly bindings for the browser
+```
+
+Requires [Rust](https://rustup.rs/) 1.85 or newer.
+
+```bash
+# Run the native demo (a blinking lamp)
+cargo run -p plcloudsim-server
+
+# Run all tests
+cargo test --workspace
+
+# Build for the browser
+rustup target add wasm32-unknown-unknown
+cargo build -p plcloudsim-wasm --target wasm32-unknown-unknown --release
+```
 
 ### 🤝 Contributing
 
@@ -102,13 +125,36 @@ PLCloudSim, IEC 61131-3 programlarını gerçek bir tarama döngüsüyle çalı�
 
 ### 🗺️ Yol Haritası
 
-- [ ] 🏗️ Rust workspace ve proje yapısı
+- [x] 🏗️ Rust workspace ve proje yapısı
 - [ ] 📡 PLCloud ↔ PLCloudSim protokol tanımı
 - [ ] 🧠 Çalışma zamanı çekirdeği: bellek modeli, veri tipleri, tarama döngüsü
 - [ ] ⏱️ Standart kütüphane: zamanlayıcılar, sayıcılar, kenar algılama
 - [ ] 🔌 PLCloud için WebSocket sunucusu
 - [ ] 🌐 Tarayıcıda simülasyon için WebAssembly derlemesi
 - [ ] 🧪 Arayüzsüz test çalıştırıcı
+
+### 🚀 Başlarken
+
+```
+crates/
+├── core/     🧠 Çalışma zamanı çekirdeği, platformdan bağımsız
+├── server/   🖥️ Windows, macOS ve Linux için yerel uygulama
+└── wasm/     🌐 Tarayıcı için WebAssembly bağlantıları
+```
+
+[Rust](https://rustup.rs/) 1.85 veya üstü gerekir.
+
+```bash
+# Yerel demoyu çalıştır (yanıp sönen lamba)
+cargo run -p plcloudsim-server
+
+# Tüm testleri çalıştır
+cargo test --workspace
+
+# Tarayıcı için derle
+rustup target add wasm32-unknown-unknown
+cargo build -p plcloudsim-wasm --target wasm32-unknown-unknown --release
+```
 
 ### 🤝 Katkıda Bulunma
 

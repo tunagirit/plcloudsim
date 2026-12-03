@@ -1,0 +1,116 @@
+//! WebAssembly bindings for running PLCloudSim in the browser.
+//!
+//! Build with:
+//!
+//! ```text
+//! wasm-pack build crates/wasm --target web
+//! ```
+//!
+//! Then from JavaScript:
+//!
+//! ```js
+//! import init, { Simulator } from "./pkg/plcloudsim_wasm.js";
+//! await init();
+//! const sim = new Simulator();
+//! sim.start();
+//! sim.scan(10); // milliseconds since previous scan
+//! ```
+
+use std::time::Duration;
+
+use plcloudsim_core::{Plc, PlcState, Value};
+use wasm_bindgen::prelude::*;
+
+/// A virtual PLC usable from JavaScript.
+#[wasm_bindgen]
+pub struct Simulator {
+    plc: Plc,
+}
+
+impl Default for Simulator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[wasm_bindgen]
+impl Simulator {
+    /// Creates a simulator in STOP with no program loaded.
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        Self { plc: Plc::new() }
+    }
+
+    /// Library version.
+    pub fn version() -> String {
+        env!("CARGO_PKG_VERSION").to_string()
+    }
+
+    /// Switches the PLC to RUN.
+    pub fn start(&mut self) {
+        self.plc.start();
+    }
+
+    /// Switches the PLC to STOP.
+    pub fn stop(&mut self) {
+        self.plc.stop();
+    }
+
+    /// Runs one scan; `delta_ms` is the time since the previous scan.
+    pub fn scan(&mut self, delta_ms: f64) {
+        let delta = Duration::from_secs_f64(delta_ms.max(0.0) / 1000.0);
+        self.plc.scan(delta);
+    }
+
+    /// `true` while the PLC is in RUN.
+    #[wasm_bindgen(getter, js_name = isRunning)]
+    pub fn is_running(&self) -> bool {
+        self.plc.state() == PlcState::Run
+    }
+
+    /// Number of scans since the last start.
+    #[wasm_bindgen(getter, js_name = scanCount)]
+    pub fn scan_count(&self) -> f64 {
+        self.plc.scan_count() as f64
+    }
+
+    /// Reads a BOOL tag. Returns `undefined` if it is missing or not a BOOL.
+    #[wasm_bindgen(js_name = getBool)]
+    pub fn get_bool(&self, name: &str) -> Option<bool> {
+        self.plc.tags().get(name).and_then(|v| v.as_bool())
+    }
+
+    /// Writes a BOOL tag (e.g. to simulate an input).
+    #[wasm_bindgen(js_name = setBool)]
+    pub fn set_bool(&mut self, name: &str, value: bool) {
+        self.plc.tags_mut().set(name, Value::Bool(value));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn start_scan_stop() {
+        let mut sim = Simulator::new();
+        assert!(!sim.is_running());
+
+        sim.start();
+        sim.scan(10.0);
+        sim.scan(10.0);
+        assert!(sim.is_running());
+        assert_eq!(sim.scan_count(), 2.0);
+
+        sim.stop();
+        assert!(!sim.is_running());
+    }
+
+    #[test]
+    fn bool_tags_round_trip() {
+        let mut sim = Simulator::new();
+        sim.set_bool("Start_Button", true);
+        assert_eq!(sim.get_bool("Start_Button"), Some(true));
+        assert_eq!(sim.get_bool("Missing"), None);
+    }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "plcloudsim-core"
+description = "Platform-independent PLC runtime core for PLCloudSim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]

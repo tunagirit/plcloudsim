@@ -1,0 +1,16 @@
+[package]
+name = "plcloudsim-server"
+description = "Native PLCloudSim process for Windows, macOS and Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "plcloudsim"
+path = "src/main.rs"
+
+[dependencies]
+plcloudsim-core.workspace = true
