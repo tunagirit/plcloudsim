@@ -203,6 +203,46 @@ impl Simulator {
     }
 }
 
+/// UTF-16 offset of a byte offset (JavaScript strings count UTF-16 units).
+fn utf16_offset(source: &str, byte: usize) -> usize {
+    let mut byte = byte.min(source.len());
+    while !source.is_char_boundary(byte) {
+        byte -= 1;
+    }
+    source[..byte].encode_utf16().count()
+}
+
+/// Compiles Structured Text without running it, for live error checking in
+/// an editor. Returns a JSON array (empty if the program is valid):
+///
+/// ```json
+/// [{ "from": 41, "to": 45, "line": 3, "column": 5, "message": "unknown variable 'Motr'" }]
+/// ```
+///
+/// `from` and `to` are offsets in JavaScript string units (UTF-16), `line`
+/// and `column` start at 1.
+#[wasm_bindgen]
+pub fn check(source: &str) -> String {
+    let diagnostics = match plcloudsim_compiler::compile(source) {
+        Ok(_) => Vec::new(),
+        Err(errors) => errors
+            .iter()
+            .map(|d| {
+                let from = utf16_offset(source, d.span.start);
+                let to = utf16_offset(source, d.span.end).max(from);
+                serde_json::json!({
+                    "from": from,
+                    "to": to,
+                    "line": d.line,
+                    "column": d.column,
+                    "message": d.message,
+                })
+            })
+            .collect(),
+    };
+    serde_json::Value::Array(diagnostics).to_string()
+}
+
 /// The PLCloudSim protocol (JSON-RPC 2.0) in the browser: same messages as
 /// the WebSocket server, without a network connection.
 #[wasm_bindgen]
@@ -348,5 +388,18 @@ mod tests {
             p.handle(r#"{"jsonrpc":"2.0","method":"plc.stop"}"#)
                 .is_none()
         );
+    }
+
+    #[test]
+    fn check_reports_utf16_ranges() {
+        assert_eq!(check("PROGRAM Main END_PROGRAM"), "[]");
+        // 'ş', 'ı' and 'ğ' are 2 bytes in UTF-8 but 1 unit in UTF-16.
+        let src = "PROGRAM Main // yaşlı değil\nX := 1;\nEND_PROGRAM";
+        let out: serde_json::Value = serde_json::from_str(&check(src)).unwrap();
+        let start = src.find('X').unwrap() - 3;
+        assert_eq!(out[0]["from"], serde_json::json!(start));
+        assert_eq!(out[0]["to"], serde_json::json!(start + 1));
+        assert_eq!(out[0]["line"], serde_json::json!(2));
+        assert_eq!(out[0]["message"], serde_json::json!("unknown variable 'X'"));
     }
 }

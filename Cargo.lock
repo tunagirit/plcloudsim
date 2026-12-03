@@ -236,6 +236,7 @@ dependencies = [
  "plcloudsim-compiler",
  "plcloudsim-core",
  "plcloudsim-protocol",
+ "serde_json",
  "wasm-bindgen",
 ]
 
