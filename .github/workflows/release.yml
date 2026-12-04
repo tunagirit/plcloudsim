@@ -96,11 +96,16 @@ jobs:
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: PLCloudSim ${{ steps.version.outputs.tag }}
+          name: PLCloudSim ${{ steps.version.outputs.tag }} (beta)
+          prerelease: true
           files: dist/*
           body: |
-            The PLCloudSim server: run `plcloudsim serve` and connect PLCloud to it (*Simulator → PLCloudSim on this computer*).
+            ⚠️ **Beta — the first public version of PLCloudSim, a Renstek product:** the virtual PLC behind PLCloud, written in Rust.
 
-            PLCloudSim sunucusu: `plcloudsim serve` ile başlatın ve PLCloud'u bağlayın (*Simülatör → Bu bilgisayardaki PLCloudSim*).
+            ⚠️ **Beta — Renstek ürünü PLCloudSim'in ilk sürümü:** PLCloud'un arkasındaki, Rust ile yazılmış sanal PLC.
+
+            🌐 Most people don't need this download: open <https://tunagirit.github.io/plcloudsim/>, or press ⬇ Download in PLCloud. / Çoğu kullanıcının bu dosyalara ihtiyacı yok: <https://tunagirit.github.io/plcloudsim/> adresini açın ya da PLCloud'da ⬇ Cihaza yükle'ye basın.
+
+            🖥️ Here: the PLCloudSim server for Windows, macOS and Linux (`plcloudsim serve`). / Burada: Windows, macOS ve Linux için PLCloudSim sunucusu (`plcloudsim serve`).
 
             The binaries are not code-signed yet. / Dosyalar henüz imzalı değil.
