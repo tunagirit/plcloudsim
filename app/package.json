@@ -1,7 +1,7 @@
 {
   "name": "plcloudsim-app",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.0.1",
   "description": "PLCloudSim: the virtual PLC as its own app, in its own window",
   "license": "AGPL-3.0-only",
   "type": "module",
