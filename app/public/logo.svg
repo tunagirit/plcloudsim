@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="9" fill="#F07D19"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700">
+    <text x="7" y="29" font-size="25" fill="#fff" textLength="50" lengthAdjust="spacingAndGlyphs">SIM</text>
+    <text x="7" y="56" font-size="27" fill="#2B3240">V0</text>
+  </g>
+</svg>

@@ -1,31 +1,17 @@
+/* PLCloudSim: a dark window with a rail of views, the view and the
+   properties of the virtual PLC. Renstek orange is the accent. */
 :root {
-  --bg: #eef1f5;
-  --surface: #ffffff;
-  --surface-2: #e4e8ee;
-  --border: #d0d6df;
-  --text: #1c2430;
-  --muted: #637083;
-  --accent: #0f8f80;
-  --run: #1a7f37;
-  --stop: #9a6700;
-  --fault: #cf222e;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f141a;
-    --surface: #161c24;
-    --surface-2: #1d2530;
-    --border: #2b3542;
-    --text: #e3e8ef;
-    --muted: #8b97a8;
-    --accent: #3fc6b4;
-    --run: #3fb950;
-    --stop: #d29922;
-    --fault: #f85149;
-    color-scheme: dark;
-  }
+  --bg: #161b24;
+  --surface: #1f2632;
+  --surface-2: #283141;
+  --border: #364154;
+  --text: #e4e9f0;
+  --muted: #93a0b4;
+  --accent: #f07d19;
+  --run: #3fd16b;
+  --stop: #f0a529;
+  --fault: #f85149;
+  color-scheme: dark;
 }
 
 * {
@@ -35,7 +21,7 @@
 html,
 body,
 #root {
-  min-height: 100%;
+  height: 100%;
   margin: 0;
 }
 
@@ -55,9 +41,9 @@ input {
 button,
 select,
 a.button {
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 4px 10px;
   cursor: pointer;
   text-decoration: none;
@@ -69,14 +55,33 @@ a.button:hover {
   border-color: var(--accent);
 }
 
+button:focus-visible,
+select:focus-visible,
+a.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 
 button.small {
   padding: 2px 8px;
   font-size: 12px;
+}
+
+button.wide {
+  width: 100%;
+  margin-top: 8px;
+}
+
+a.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
 }
 
 .mono {
@@ -87,43 +92,113 @@ button.small {
   color: var(--muted);
 }
 
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  max-width: 760px;
-  margin: 0 auto;
+h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.app-header {
+h3 {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* ─── Frame ───────────────────────────────────────────────────────────── */
+
+.shell {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 280px;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  background: #11151c;
+  border-right: 1px solid var(--border);
+}
+
+.rail-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+}
+
+.rail-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.rail-btn.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+.rail-gap {
+  flex: 1;
+}
+
+.workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
-  background: var(--surface);
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.app-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: auto;
+.logo {
+  flex: none;
+  display: block;
 }
 
-.app-brand div {
+.topbar-name {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
 }
 
-.app-brand span {
-  font-size: 12px;
+.topbar-name > span {
+  font-size: 11px;
   color: var(--muted);
 }
 
-.app-logo {
-  font-size: 26px;
+.topbar-view {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.beta-tag {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 .chip {
@@ -135,21 +210,106 @@ button.small {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 50vw;
+  max-width: 40%;
 }
 
 .chip.ok {
-  background: color-mix(in srgb, var(--run) 18%, transparent);
+  background: color-mix(in srgb, var(--run) 16%, transparent);
   color: var(--run);
 }
 
-main {
+.content {
   flex: 1;
-  padding: 4px 6px;
+  overflow: auto;
+  padding: 16px;
+}
+
+.props {
+  overflow: auto;
+  padding: 16px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+.props h2 {
+  margin-bottom: 2px;
+}
+
+.props > .muted {
+  margin: 0;
+  font-size: 12px;
+}
+
+.prop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.prop span {
+  color: var(--muted);
+}
+
+.prop strong {
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mode-switch {
+  display: flex;
+}
+
+.mode-switch button {
+  flex: 1;
+  border-radius: 0;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.mode-switch button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.mode-switch button:last-child {
+  border-radius: 0 4px 4px 0;
+  border-left: none;
+}
+
+.mode-switch button.active {
+  opacity: 1;
+}
+
+.mode-switch button.active.run {
+  background: color-mix(in srgb, var(--run) 22%, var(--surface-2));
+  border-color: var(--run);
+  color: var(--run);
+}
+
+.mode-switch button.active.stop {
+  background: color-mix(in srgb, var(--stop) 22%, var(--surface-2));
+  border-color: var(--stop);
+  color: var(--stop);
+}
+
+.card {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.card > .muted {
+  margin: 12px 0 0;
+  font-size: 12px;
 }
 
 .message {
-  margin: 10px 16px;
+  margin: 10px 0;
   color: var(--muted);
 }
 
@@ -159,40 +319,249 @@ main {
 }
 
 .hint {
-  margin: 0 16px 10px;
+  margin: 0 12px 10px;
   font-size: 12px;
   color: var(--muted);
 }
 
-.app-footer {
+.field {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  padding: 6px 16px;
-  font-size: 12px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  gap: 12px;
 }
 
-.app-footer .muted {
-  margin-left: auto;
+/* ─── Communication diagram ───────────────────────────────────────────── */
+
+.comm-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
 }
 
-.state {
-  font-weight: 700;
+.comm-node {
+  flex: none;
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  text-align: center;
 }
 
-.state.run {
+.comm-node svg {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+}
+
+.comm-node strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.comm-node span {
+  font-size: 11px;
+}
+
+.comm-node.on {
+  border-color: var(--accent);
+}
+
+.comm-node.on svg {
+  color: var(--accent);
+}
+
+.comm-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 80px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.comm-line {
+  align-self: stretch;
+  height: 0;
+  border-top: 2px dashed var(--border);
+}
+
+.comm-link.on .comm-line {
+  border-top: 2px solid var(--accent);
+}
+
+.comm-link.on .comm-state {
   color: var(--run);
 }
 
-.state.stop {
-  color: var(--stop);
+.comm-label {
+  font-weight: 600;
 }
 
-.state.fault {
-  color: var(--fault);
+/* ─── Instances ───────────────────────────────────────────────────────── */
+
+.instance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.instance {
+  --state: var(--stop);
+  position: relative;
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.instance.run {
+  --state: var(--run);
+}
+
+.instance.fault {
+  --state: var(--fault);
+}
+
+.instance.selected {
+  border-color: var(--state);
+  box-shadow: 0 0 0 1px var(--state);
+}
+
+.instance-tab {
+  position: absolute;
+  top: -12px;
+  left: 10px;
+  padding: 1px 8px;
+  border-radius: 3px 3px 0 0;
+  background: var(--state);
+  color: #11151c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.instance header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.instance header div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.instance header span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.instance-leds {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.instance-leds li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.instance-leds i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4a5568;
+}
+
+.instance-leds .run i {
+  background: var(--run);
+  box-shadow: 0 0 6px var(--run);
+}
+
+.instance-leds .stop i {
+  background: var(--stop);
+  box-shadow: 0 0 6px var(--stop);
+}
+
+.instance-leds .fault i {
+  background: var(--fault);
+  box-shadow: 0 0 6px var(--fault);
+}
+
+.instance-conn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.instance-conn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.instance footer {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn.run:not(:disabled) {
+  color: var(--run);
+}
+
+.device-view .plc-rack {
+  margin: 0 0 12px;
+}
+
+.device-view .hint {
+  margin: 0;
+}
+
+/* Narrow windows: the properties go below. */
+@media (max-width: 820px) {
+  .shell {
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .props {
+    grid-column: 2;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    max-height: 40vh;
+  }
+  .comm-node {
+    width: 110px;
+  }
 }
 
 .tag-list {
@@ -512,7 +881,7 @@ button.bool.on {
 .plc-brand strong {
   font-size: 14px;
   letter-spacing: 1px;
-  color: #6fd8c9;
+  color: #f39a4b;
 }
 .plc-family {
   font-weight: 700;
@@ -624,7 +993,7 @@ button.bool.on {
 }
 .sim-analog input {
   width: 100%;
-  accent-color: #6fd8c9;
+  accent-color: #f39a4b;
 }
 .sim-analog.aq input {
   display: none;
