@@ -4,6 +4,8 @@
 
 # Renstek PLCloudSim
 
+<a href="https://tunagirit.github.io/plcloudsim/"><img src="app/public/open-web.svg" width="440" alt="Open in your browser" /></a>
+
 ### A virtual PLC written in Rust — run and test PLC programs without real hardware.
 
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#%EF%B8%8F-roadmap)

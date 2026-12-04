@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="64" viewBox="0 0 440 64">
+  <rect width="440" height="64" rx="12" fill="#F07D19"/>
+  <circle cx="38" cy="32" r="18" fill="#fff"/>
+  <path d="M33 23v18l14-9z" fill="#F07D19"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#fff">
+    <text x="70" y="30" font-size="21" font-weight="700">PLCloudSim'i web'de aç</text>
+    <text x="70" y="50" font-size="14" opacity="0.92">Open in your browser · Kurulum gerekmez</text>
+  </g>
+</svg>
