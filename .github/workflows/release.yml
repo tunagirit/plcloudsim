@@ -97,7 +97,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: PLCloudSim ${{ steps.version.outputs.tag }} (beta)
-          prerelease: true
+          prerelease: false
           files: dist/*
           body: |
             ⚠️ **Beta — the first public version of PLCloudSim, a Renstek product:** the virtual PLC behind PLCloud, written in Rust.
