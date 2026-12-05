@@ -100,9 +100,13 @@ jobs:
           prerelease: false
           files: dist/*
           body: |
-            ⚠️ **Beta — the first public version of PLCloudSim, a Renstek product:** the virtual PLC behind PLCloud, written in Rust.
+            ⚠️ **Beta — PLCloudSim by Renstek:** the virtual PLC behind PLCloud, written in Rust.
 
-            ⚠️ **Beta — Renstek ürünü PLCloudSim'in ilk sürümü:** PLCloud'un arkasındaki, Rust ile yazılmış sanal PLC.
+            New in this version: works with PLCloud v0.0.2 — live power flow (monitoring) and modifying values from PLCloud; new site icons.
+
+            ⚠️ **Beta — Renstek ürünü PLCloudSim:** PLCloud'un arkasındaki, Rust ile yazılmış sanal PLC.
+
+            Bu sürümde yeni: PLCloud v0.0.2 ile çalışır — canlı akım gösterimi (gözlemleme) ve PLCloud'dan değer değiştirme; yeni site ikonları.
 
             🌐 Most people don't need this download: open <https://tunagirit.github.io/plcloudsim/>, or press ⬇ Download in PLCloud. / Çoğu kullanıcının bu dosyalara ihtiyacı yok: <https://tunagirit.github.io/plcloudsim/> adresini açın ya da PLCloud'da ⬇ Cihaza yükle'ye basın.
 

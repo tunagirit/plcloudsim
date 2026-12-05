@@ -197,18 +197,18 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "plcloudsim-compiler"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "plcloudsim-core",
 ]
 
 [[package]]
 name = "plcloudsim-core"
-version = "0.0.1"
+version = "0.0.2"
 
 [[package]]
 name = "plcloudsim-protocol"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "plcloudsim-compiler",
  "plcloudsim-core",
@@ -217,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "plcloudsim-server"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "futures-util",
  "plcloudsim-compiler",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "plcloudsim-wasm"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "js-sys",
  "plcloudsim-compiler",
