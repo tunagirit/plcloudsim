@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="9" fill="#F07D19"/>
+  <path d="M21.89 0L42.11 0C48.42 0 51.57 0 54.41 0.94L54.96 1.07C58.66 2.42 61.58 5.34 62.93 9.04L63.06 9.59C64 12.43 64 15.58 64 21.89L64 42.11C64 48.42 64 51.57 63.06 54.41L62.93 54.96C61.58 58.66 58.66 61.58 54.96 62.93L54.41 63.06C51.57 64 48.42 64 42.11 64L21.89 64C15.58 64 12.43 64 9.59 63.06L9.04 62.93C5.34 61.58 2.42 58.66 1.07 54.96L0.94 54.41C0 51.57 0 48.42 0 42.11L0 21.89C0 15.58 0 12.43 0.94 9.59L1.07 9.04C2.42 5.34 5.34 2.42 9.04 1.07L9.59 0.94C12.43 0 15.58 0 21.89 0Z" fill="#F07D19"/>
   <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700">
     <text x="7" y="29" font-size="25" fill="#fff" textLength="50" lengthAdjust="spacingAndGlyphs">SIM</text>
     <text x="7" y="56" font-size="27" fill="#2B3240">V0</text>

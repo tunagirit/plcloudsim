@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.3.0",
   "description": "PLCloudSim: the virtual PLC as its own app, in its own window",
-  "license": "AGPL-3.0-only",
+  "license": "SEE LICENSE IN ../LICENSE",
   "type": "module",
   "scripts": {
     "wasm": "node scripts/build-wasm.mjs",

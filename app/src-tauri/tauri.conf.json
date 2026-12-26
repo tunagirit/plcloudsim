@@ -32,8 +32,8 @@
     "category": "DeveloperTool",
     "shortDescription": "PLCloudSim: the virtual PLC for PLCloud",
     "longDescription": "PLCloudSim is a virtual PLC for IEC 61131-3 programs. PLCloud downloads its programs to it; its CPU panel shows the inputs and outputs.",
-    "copyright": "PLCloud contributors, AGPL-3.0",
-    "license": "AGPL-3.0-only",
+    "copyright": "© 2026 Renstek. All rights reserved.",
+    "license": "Proprietary",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
