@@ -1,7 +1,7 @@
 name: Release
 
-# Builds the `plcloudsim` server for Windows, macOS and Linux and attaches
-# the archives to a GitHub release. Start it by pushing a tag such as v0.1.0,
+# Builds the PLCloudSim desktop app (installers) and the `plcloudsim` server
+# for Windows, macOS and Linux and attaches them to a GitHub release. Start it by pushing a tag such as v0.1.0,
 # or by pushing to the `release` branch (the release is named after the
 # workspace version in Cargo.toml).
 on:
@@ -80,6 +80,8 @@ jobs:
     needs: build
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.gh.outputs.id }}
     steps:
       - uses: actions/checkout@v4
       - name: Version
@@ -93,6 +95,7 @@ jobs:
           path: dist
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
+        id: gh
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -102,14 +105,86 @@ jobs:
           body: |
             ⚠️ **Beta — PLCloudSim by Renstek:** the virtual PLC behind PLCloud, written in Rust.
 
-            New in this version: works with PLCloud v0.0.2 — live power flow (monitoring) and modifying values from PLCloud; new site icons.
+            New in this version: **PLCloudSim is a desktop app** for Windows, macOS and Linux. Install it next to the PLCloud desktop app: PLCloud starts it when you download or press *Start simulation*, and connects to it on this computer (local bridge, `127.0.0.1:7462`). PLCloud no longer has a simulator built in.
 
             ⚠️ **Beta — Renstek ürünü PLCloudSim:** PLCloud'un arkasındaki, Rust ile yazılmış sanal PLC.
 
-            Bu sürümde yeni: PLCloud v0.0.2 ile çalışır — canlı akım gösterimi (gözlemleme) ve PLCloud'dan değer değiştirme; yeni site ikonları.
+            Bu sürümde yeni: **PLCloudSim artık bir masaüstü uygulaması** (Windows, macOS, Linux). PLCloud masaüstü uygulamasının yanına kurun: *Cihaza yükle*'ye ya da *Simülasyonu başlat*'a bastığınızda PLCloud onu açar ve bu bilgisayarda ona bağlanır (yerel köprü, `127.0.0.1:7462`). PLCloud'un içinde artık simülatör yok.
 
-            🌐 Most people don't need this download: open <https://tunagirit.github.io/plcloudsim/>, or press ⬇ Download in PLCloud. / Çoğu kullanıcının bu dosyalara ihtiyacı yok: <https://tunagirit.github.io/plcloudsim/> adresini açın ya da PLCloud'da ⬇ Cihaza yükle'ye basın.
+            🖥️ Desktop app / Masaüstü uygulaması — Windows: `PLCloudSim_…_x64-setup.exe` / `.msi` · macOS: `.dmg` · Linux: `.deb`, `.rpm`, `.AppImage`. The installers are not code-signed yet / Kurulum dosyaları henüz imzalı değil (Windows: *More info → Run anyway* / *Ek bilgi → Yine de çalıştır*; macOS: right-click → *Open* / sağ tık → *Aç*).
 
-            🖥️ Here: the PLCloudSim server for Windows, macOS and Linux (`plcloudsim serve`). / Burada: Windows, macOS ve Linux için PLCloudSim sunucusu (`plcloudsim serve`).
+            🌐 In the browser / Tarayıcıda: <https://tunagirit.github.io/plcloudsim/> (works with PLCloud on the web / web'deki PLCloud ile çalışır).
 
-            The binaries are not code-signed yet. / Dosyalar henüz imzalı değil.
+            ⚙️ `plcloudsim-…` archives: the PLCloudSim server for scripts and other tools (`plcloudsim serve`). / Betikler ve başka araçlar için PLCloudSim sunucusu.
+
+  desktop:
+    name: Desktop app (${{ matrix.name }})
+    needs: release
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            args: ""
+          - name: macOS (Apple Silicon)
+            os: macos-latest
+            args: --target aarch64-apple-darwin
+            rust_target: aarch64-apple-darwin
+          - name: macOS (Intel)
+            os: macos-latest
+            args: --target x86_64-apple-darwin
+            rust_target: x86_64-apple-darwin
+          - name: Linux
+            os: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown${{ matrix.rust_target && format(',{0}', matrix.rust_target) || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            app/src-tauri
+
+      - name: Find the wasm-bindgen version
+        id: bindgen
+        shell: bash
+        run: |
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - run: npm ci
+        working-directory: app
+      - run: npm run wasm
+        working-directory: app
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          releaseId: ${{ needs.release.outputs.id }}
+          args: ${{ matrix.args }}

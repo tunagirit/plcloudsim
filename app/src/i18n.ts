@@ -1,3 +1,4 @@
+import { IN_APP } from "./platform";
 export type Lang = "en" | "tr";
 
 const en = {
@@ -26,12 +27,15 @@ const en = {
     TERM: "TERM: the programming software chooses RUN or STOP",
     STOP: "STOP: the program stops",
   },
-  port: "Programming port (connected through the window bridge)",
+  port: IN_APP ? "Programming port (connected through the local bridge)" : "Programming port (connected through the window bridge)",
   analogModule: "Analog module",
   views: { home: "Instances", device: "Device", tags: "Variables", settings: "Settings" },
   communication: "Communication",
-  commHint: "PLCloud talks to the virtual PLC through the window bridge: no network, no drivers.",
-  bridge: "Window bridge",
+  commHint: IN_APP
+    ? "The PLCloud desktop app connects to this virtual PLC on this computer (local bridge): no network, no drivers."
+    : "PLCloud talks to the virtual PLC through the window bridge: no network, no drivers.",
+  bridge: IN_APP ? "Local bridge" : "Window bridge",
+  bridgeBusy: (why: string) => `The local bridge could not start (${why}). Is PLCloudSim already open?`,
   engineering: "Engineering",
   virtualPlc: "Virtual PLC",
   instances: "Instances",
@@ -81,12 +85,15 @@ const tr: Strings = {
     TERM: "TERM: RUN veya STOP'u programlama yazılımı seçer",
     STOP: "STOP: program durur",
   },
-  port: "Programlama portu (pencere köprüsüyle bağlı)",
+  port: IN_APP ? "Programlama portu (yerel köprüyle bağlı)" : "Programlama portu (pencere köprüsüyle bağlı)",
   analogModule: "Analog modül",
   views: { home: "Örnekler", device: "Cihaz", tags: "Değişkenler", settings: "Ayarlar" },
   communication: "İletişim",
-  commHint: "PLCloud sanal PLC ile pencere köprüsü üzerinden konuşur: ağ ya da sürücü gerekmez.",
-  bridge: "Pencere köprüsü",
+  commHint: IN_APP
+    ? "PLCloud masaüstü uygulaması bu bilgisayardaki sanal PLC'ye yerel köprüyle bağlanır: ağ ya da sürücü gerekmez."
+    : "PLCloud sanal PLC ile pencere köprüsü üzerinden konuşur: ağ ya da sürücü gerekmez.",
+  bridge: IN_APP ? "Yerel köprü" : "Pencere köprüsü",
+  bridgeBusy: (why: string) => `Yerel köprü başlatılamadı (${why}). PLCloudSim zaten açık mı?`,
   engineering: "Mühendislik",
   virtualPlc: "Sanal PLC",
   instances: "Örnekler",

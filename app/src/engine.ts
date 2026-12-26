@@ -1,6 +1,8 @@
 // Runs the virtual PLC in this page: loads the WebAssembly module, drives the
 // scan cycle and serves the client window through the bridge.
 
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import init, { Protocol } from "./pkg/plcloudsim_wasm.js";
 import { Bridge, type ClientInfo, type Panel, allowedOrigin } from "./bridge";
 
@@ -24,12 +26,16 @@ export interface TagInfo {
   forced: boolean;
 }
 
-export const SERVER = `PLCloudSim web ${__APP_VERSION__}`;
+import { IN_APP } from "./platform";
+
+export const SERVER = `PLCloudSim ${IN_APP ? "app" : "web"} ${__APP_VERSION__}`;
 
 export class Engine {
   private nextId = 1;
   readonly bridge: Bridge;
   private stopTicker: () => void = () => {};
+  private stopLocal: () => void = () => {};
+  private disposed = false;
 
   private constructor(
     private readonly protocol: Protocol,
@@ -46,6 +52,7 @@ export class Engine {
     const engine = new Engine(new Protocol(), events);
     engine.startTicker();
     engine.listen();
+    if (IN_APP) await engine.listenLocal();
     return engine;
   }
 
@@ -136,7 +143,53 @@ export class Engine {
     }
   }
 
+  /**
+   * The desktop app: engineering apps on this computer connect over the
+   * local bridge (ws://127.0.0.1:7462/bridge), with the same messages as a
+   * client window. Each connection is a source of its own.
+   */
+  private async listenLocal(): Promise<void> {
+    const gone = new Set<number>();
+    const unlisten = await listen<{ conn: number; origin: string; text?: string; closed: boolean }>("bridge-in", (event) => {
+      const { conn, origin, text, closed } = event.payload;
+      if (closed) {
+        gone.add(conn);
+        this.bridge.check();
+        return;
+      }
+      let data: unknown;
+      try {
+        data = JSON.parse(text ?? "");
+      } catch {
+        return;
+      }
+      if ((data as { plcloudsim?: unknown })?.plcloudsim === "focus") {
+        void invoke("focus_window");
+        return;
+      }
+      this.bridge.receive(data, origin || "local app", `local:${conn}`, {
+        post: (m) => void invoke("bridge_send", { conn, text: JSON.stringify(m) }).catch(() => {}),
+        gone: () => gone.has(conn),
+      });
+    });
+    this.stopLocal = unlisten;
+    if (this.disposed) unlisten();
+    window.addEventListener("pagehide", () => this.bridge.drop("PLCloudSim was closed"));
+  }
+
+  /** Where engineering apps connect on this computer (desktop app), or why they can't. */
+  async localAddress(): Promise<{ ok: boolean; text: string }> {
+    if (!IN_APP) return { ok: false, text: "" };
+    try {
+      return { ok: true, text: await invoke<string>("bridge_address") };
+    } catch (e) {
+      return { ok: false, text: String(e) };
+    }
+  }
+
   dispose(): void {
+    this.disposed = true;
     this.stopTicker();
+    this.stopLocal();
   }
 }

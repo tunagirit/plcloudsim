@@ -40,7 +40,8 @@ PLCloudSim is a **Renstek** product, designed and developed by Renstek alone.
 ### 📦 Try it
 
 - **Web:** <https://tunagirit.github.io/plcloudsim/>. You don't open it by hand: press **⬇ Download** in [PLCloud](https://tunagirit.github.io/plcloud/) and PLCloud opens the PLCloudSim window and loads your program.
-- **Server:** builds for Windows, macOS and Linux on the [Releases](https://github.com/tunagirit/plcloudsim/releases) page.
+- **Desktop app:** installers for Windows, macOS and Linux on the [Releases](https://github.com/tunagirit/plcloudsim/releases) page. The PLCloud desktop app starts it and connects to it on your computer.
+- **Server:** command-line builds for Windows, macOS and Linux on the same page.
 
 ### 🗺️ Roadmap
 
@@ -50,7 +51,8 @@ PLCloudSim is a **Renstek** product, designed and developed by Renstek alone.
 - [x] 🏭 S7-200 memory areas
 - [x] 🌐 WebAssembly build and window bridge to PLCloud
 - [x] 🪟 PLCloudSim app: instances, device view, variables
-- [ ] 💡 Live values for the power flow in PLCloud
+- [x] 💡 Live values for the power flow in PLCloud
+- [x] 🖥️ Desktop app for Windows, macOS and Linux, connected to the PLCloud desktop app
 - [ ] 🧮 More instances side by side
 - [ ] 📈 Trend: values over time
 - [ ] 🕒 Virtual time: faster or slower than real time
@@ -77,7 +79,8 @@ PLCloudSim bir **Renstek** ürünüdür; tasarımı ve geliştirmesi yalnızca R
 ### 📦 Deneyin
 
 - **Web:** <https://tunagirit.github.io/plcloudsim/>. Elle açmanız gerekmez: [PLCloud](https://tunagirit.github.io/plcloud/)'da **⬇ Cihaza yükle**'ye basınca PLCloud, PLCloudSim penceresini açar ve programınızı yükler.
-- **Sunucu:** Windows, macOS ve Linux sürümleri [Releases](https://github.com/tunagirit/plcloudsim/releases) sayfasında.
+- **Masaüstü uygulaması:** Windows, macOS ve Linux kurulum dosyaları [Releases](https://github.com/tunagirit/plcloudsim/releases) sayfasında. PLCloud masaüstü uygulaması onu açar ve bilgisayarınızda ona bağlanır.
+- **Sunucu:** Windows, macOS ve Linux için komut satırı sürümleri aynı sayfada.
 
 ### 🗺️ Yol Haritası
 
@@ -87,7 +90,8 @@ PLCloudSim bir **Renstek** ürünüdür; tasarımı ve geliştirmesi yalnızca R
 - [x] 🏭 S7-200 bellek alanları
 - [x] 🌐 WebAssembly sürümü ve PLCloud'a pencere köprüsü
 - [x] 🪟 PLCloudSim uygulaması: örnekler, cihaz görünümü, değişkenler
-- [ ] 💡 PLCloud'daki canlı akış için canlı değerler
+- [x] 💡 PLCloud'daki canlı akış için canlı değerler
+- [x] 🖥️ Windows, macOS ve Linux için masaüstü uygulaması, PLCloud masaüstü uygulamasına bağlı
 - [ ] 🧮 Yan yana birden fazla örnek
 - [ ] 📈 Trend: değerlerin zamanla değişimi
 - [ ] 🕒 Sanal zaman: gerçek zamandan hızlı veya yavaş

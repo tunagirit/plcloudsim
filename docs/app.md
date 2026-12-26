@@ -61,6 +61,12 @@ The panel:
 
 `kind` is `di`, `dq` (digital input, output), `ai` or `aq` (analog input, output); `tag` is the variable of the loaded program that holds the value. Inputs are written with `tags.write`.
 
+## The desktop app (local bridge)
+
+The desktop app (`app/src-tauri`, built with Tauri) runs the same web app in a native window. Engineering apps on the same computer connect to it at `ws://127.0.0.1:7462/bridge`: each WebSocket text frame carries one message of the window protocol above, as JSON (`connect`, `rpc`, `panel`, `disconnect`; answers `accepted`, `rpc`, `closed`). One more message, `{ "plcloudsim": "focus" }`, brings the window to the front. Only this computer can connect; browser pages only from PLCloud's origins. The PLCloud desktop app starts PLCloudSim when it isn't running and connects to it.
+
+Build it with `npm run wasm`, then `npm run tauri build` in `app/` (needs the Tauri prerequisites).
+
 ---
 
 ## 🇹🇷 Türkçe Özet

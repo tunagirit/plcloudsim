@@ -25,6 +25,7 @@ export function App() {
   const [tags, setTags] = useState<TagInfo[]>([]);
   const [values, setValues] = useState<Record<string, TagValue>>({});
   const [view, setView] = useState<View>("home");
+  const [bridgeError, setBridgeError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -33,6 +34,7 @@ export function App() {
         if (!alive) return e.dispose();
         engine.current = e;
         setReady(true);
+        void e.localAddress().then((a) => alive && !a.ok && a.text && setBridgeError(a.text));
       },
       (e: unknown) => setError(String(e)),
     );
@@ -155,7 +157,10 @@ export function App() {
           <span className="topbar-view">{s.views[view]}</span>
           <span className={`chip${client ? " ok" : ""}`}>{clientName ? s.connectedTo(clientName) : s.waiting}</span>
         </header>
-        <main className="content">{content}</main>
+        <main className="content">
+          {bridgeError && <p className="message error">{s.bridgeBusy(bridgeError)}</p>}
+          {content}
+        </main>
       </div>
 
       <aside className="props" aria-label={s.properties}>
