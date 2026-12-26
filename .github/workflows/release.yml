@@ -28,13 +28,10 @@ jobs:
             os: windows-latest
             target: x86_64-pc-windows-msvc
             archive: zip
-          - name: macOS (Apple Silicon)
+          # Both macOS builds on one machine: GitHub is often short of macOS runners.
+          - name: macOS (Apple Silicon + Intel)
             os: macos-latest
-            target: aarch64-apple-darwin
-            archive: tar.gz
-          - name: macOS (Intel)
-            os: macos-latest
-            target: x86_64-apple-darwin
+            target: aarch64-apple-darwin,x86_64-apple-darwin
             archive: tar.gz
           - name: Linux (x64)
             os: ubuntu-22.04
@@ -47,33 +44,32 @@ jobs:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.target }}
+          key: server
 
-      - run: cargo build -p plcloudsim-server --release --target ${{ matrix.target }}
-
-      - name: Package
-        id: package
+      - name: Build and package
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
           [ "$GITHUB_REF_TYPE" = tag ] || version="$(cargo metadata --no-deps --format-version 1 | sed -n 's/.*"name":"plcloudsim-server","version":"\([^"]*\)".*/\1/p')"
-          name="plcloudsim-${version}-${{ matrix.target }}"
-          mkdir "$name"
           bin=plcloudsim
           [ "${{ runner.os }}" = Windows ] && bin=plcloudsim.exe
-          cp "target/${{ matrix.target }}/release/$bin" README.md LICENSE "$name/"
-          if [ "${{ matrix.archive }}" = zip ]; then
-            7z a "$name.zip" "$name" > /dev/null
-            echo "file=$name.zip" >> "$GITHUB_OUTPUT"
-          else
-            tar czf "$name.tar.gz" "$name"
-            echo "file=$name.tar.gz" >> "$GITHUB_OUTPUT"
-          fi
+          mkdir packages
+          for target in $(echo "${{ matrix.target }}" | tr , ' '); do
+            cargo build -p plcloudsim-server --release --target "$target"
+            name="plcloudsim-${version}-${target}"
+            mkdir "$name"
+            cp "target/$target/release/$bin" README.md LICENSE "$name/"
+            if [ "${{ matrix.archive }}" = zip ]; then
+              7z a "packages/$name.zip" "$name" > /dev/null
+            else
+              tar czf "packages/$name.tar.gz" "$name"
+            fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.target }}
-          path: ${{ steps.package.outputs.file }}
+          name: server-${{ runner.os }}
+          path: packages/*
 
   release:
     name: GitHub release
