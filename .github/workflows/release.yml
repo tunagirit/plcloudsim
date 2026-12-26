@@ -107,11 +107,15 @@ jobs:
           body: |
             ⚠️ **Beta — PLCloudSim by Renstek:** the virtual PLC behind PLCloud, written in Rust.
 
-            New in this version: **PLCloudSim is a desktop app** for Windows, macOS and Linux. Install it next to the PLCloud desktop app: PLCloud starts it when you download or press *Start simulation*, and connects to it on this computer (local bridge, `127.0.0.1:7462`). PLCloud no longer has a simulator built in.
+            New in this version: the app icon now has the same rounded shape as every Renstek app.
+
+            Since v0.3.0: **PLCloudSim is a desktop app** for Windows, macOS and Linux. Install it next to the PLCloud desktop app: PLCloud starts it when you download or press *Start simulation*, and connects to it on this computer (local bridge, `127.0.0.1:7462`). PLCloud no longer has a simulator built in.
 
             ⚠️ **Beta — Renstek ürünü PLCloudSim:** PLCloud'un arkasındaki, Rust ile yazılmış sanal PLC.
 
-            Bu sürümde yeni: **PLCloudSim artık bir masaüstü uygulaması** (Windows, macOS, Linux). PLCloud masaüstü uygulamasının yanına kurun: *Cihaza yükle*'ye ya da *Simülasyonu başlat*'a bastığınızda PLCloud onu açar ve bu bilgisayarda ona bağlanır (yerel köprü, `127.0.0.1:7462`). PLCloud'un içinde artık simülatör yok.
+            Bu sürümde yeni: uygulama simgesi bütün Renstek uygulamalarıyla aynı yuvarlak köşeli biçimde.
+
+            v0.3.0'dan beri: **PLCloudSim artık bir masaüstü uygulaması** (Windows, macOS, Linux). PLCloud masaüstü uygulamasının yanına kurun: *Cihaza yükle*'ye ya da *Simülasyonu başlat*'a bastığınızda PLCloud onu açar ve bu bilgisayarda ona bağlanır (yerel köprü, `127.0.0.1:7462`). PLCloud'un içinde artık simülatör yok.
 
             🖥️ Desktop app / Masaüstü uygulaması — Windows: `PLCloudSim_…_x64-setup.exe` / `.msi` · macOS: `.dmg` · Linux: `.deb`, `.rpm`, `.AppImage`. The installers are not code-signed yet / Kurulum dosyaları henüz imzalı değil (Windows: *More info → Run anyway* / *Ek bilgi → Yine de çalıştır*; macOS: right-click → *Open* / sağ tık → *Aç*).
 
