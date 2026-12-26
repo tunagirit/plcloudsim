@@ -48,7 +48,12 @@ pub fn run() {
             app.manage(relay);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![bridge_send, bridge_close, bridge_address, focus_window])
+        .invoke_handler(tauri::generate_handler![
+            bridge_send,
+            bridge_close,
+            bridge_address,
+            focus_window
+        ])
         .run(tauri::generate_context!())
         .expect("error while running PLCloudSim");
 }
