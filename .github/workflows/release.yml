@@ -78,7 +78,9 @@ jobs:
   release:
     name: GitHub release
     needs: build
-    if: github.event_name == 'push'
+    # Publish what was built even if a platform had no runner (macOS queues);
+    # re-running its job later adds its files.
+    if: always() && github.event_name == 'push' && needs.build.result != 'failure'
     runs-on: ubuntu-latest
     outputs:
       id: ${{ steps.gh.outputs.id }}
@@ -120,7 +122,7 @@ jobs:
   desktop:
     name: Desktop app (${{ matrix.name }})
     needs: release
-    if: github.event_name == 'push'
+    if: always() && github.event_name == 'push' && needs.release.result == 'success'
     strategy:
       fail-fast: false
       matrix:
